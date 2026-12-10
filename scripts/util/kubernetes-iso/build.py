@@ -241,11 +241,14 @@ def main():
             if component and (info.get('Labels', {}).get('org.opencontainers.image.revision') != component['source_sha'] or info.get('Labels', {}).get('io.ablestack.api-signature') != 'HMAC-SHA256'):
                 raise ValueError('component image/source/signature provenance mismatch')
             archive = image_dir / (digest + '.tar')
-            cached = args.cache / (digest + '.oci.tar')
+            is_index = 'manifests' in json.loads(raw)
+            archive_suffix = '.oci-index.tar' if is_index else '.oci.tar'
+            cached = args.cache / (digest + archive_suffix)
             if not cached.exists():
-                partial = args.cache / (digest + '.oci.part-' + str(os.getpid()))
+                partial = args.cache / (cached.name + '.part-' + str(os.getpid()))
+                copy_options = ['--all'] if is_index else []
                 try:
-                    registry(['skopeo', 'copy', '--preserve-digests', 'docker://' + reference, 'oci-archive:' + str(partial) + ':' + image.get('import_alias', image['original'])])
+                    registry(['skopeo', 'copy', '--preserve-digests', *copy_options, 'docker://' + reference, 'oci-archive:' + str(partial) + ':' + image.get('import_alias', image['original'])])
                     partial.replace(cached)
                 finally:
                     partial.unlink(missing_ok=True)

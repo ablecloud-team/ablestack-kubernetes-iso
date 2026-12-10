@@ -49,6 +49,23 @@ def elf_amd64(data, name):
     require(data[:4] == b'\x7fELF' and data[4:6] == b'\x02\x01' and data[18:20] == b'\x3e\x00', 'not linux amd64 ELF: ' + name)
 
 
+def amd64_image_manifest(descriptor, blob):
+    content = json.loads(blob(descriptor['digest']))
+    if 'manifests' not in content:
+        return content
+    members = content['manifests']
+    native = [m for m in members if m.get('platform', {}).get('os') == 'linux'
+              and m.get('platform', {}).get('architecture') == 'amd64']
+    require(len(native) == 1, 'OCI image index must contain exactly one linux/amd64 manifest')
+    for member in members:
+        if member != native[0]:
+            extra = json.loads(blob(member['digest']))
+            blob(extra['config']['digest'])
+            for layer in extra['layers']:
+                blob(layer['digest'])
+    return json.loads(blob(native[0]['digest']))
+
+
 def manifest_images(node):
     result = set()
     if isinstance(node, dict):
@@ -203,7 +220,7 @@ def validate_payload(root, recipe, recipe_hash):
             descriptor=index['manifests'][0]
             require(descriptor['digest']==image['reference'].split('@')[1], 'OCI image digest changed')
             require(descriptor.get('annotations',{}).get('org.opencontainers.image.ref.name')==image.get('import_alias',image['original']),'core image import alias missing')
-            content=json.loads(blob(descriptor['digest']))
+            content=amd64_image_manifest(descriptor, blob)
             config=json.loads(blob(content['config']['digest']))
             require(config['architecture']=='amd64' and config['os']=='linux','OCI architecture mismatch')
             diff_ids=config.get('rootfs',{}).get('diff_ids',[])
