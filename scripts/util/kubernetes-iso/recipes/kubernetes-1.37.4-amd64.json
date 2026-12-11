@@ -128,19 +128,23 @@
   "images": [
     {
       "original": "registry.k8s.io/kube-apiserver:v1.37.4",
-      "reference": "registry.k8s.io/kube-apiserver@sha256:f5047cb8d8f62ba5839d6bdff81857c87674f456f32137c98d7e76265b3ed62f"
+      "reference": "registry.k8s.io/kube-apiserver@sha256:55fa70c47fb577a0e525794aa2e86ea971c9db23e1868489cbb18f35a0680082",
+      "resolved_from": "registry.k8s.io/kube-apiserver@sha256:f5047cb8d8f62ba5839d6bdff81857c87674f456f32137c98d7e76265b3ed62f"
     },
     {
       "original": "registry.k8s.io/kube-controller-manager:v1.37.4",
-      "reference": "registry.k8s.io/kube-controller-manager@sha256:4346f683d7ae1593d4a256cf6adb18acb80bacc99a147a10c1bab03d591c7c58"
+      "reference": "registry.k8s.io/kube-controller-manager@sha256:a346b7ada534e3297543f84560b43f981a5d917d52265fc9ba6e4fd4f1170208",
+      "resolved_from": "registry.k8s.io/kube-controller-manager@sha256:4346f683d7ae1593d4a256cf6adb18acb80bacc99a147a10c1bab03d591c7c58"
     },
     {
       "original": "registry.k8s.io/kube-scheduler:v1.37.4",
-      "reference": "registry.k8s.io/kube-scheduler@sha256:30b53ba2fbd7bfc563614875be6d6f7c17816c4203f4fcee4ce6224e26d5566e"
+      "reference": "registry.k8s.io/kube-scheduler@sha256:2a9cc683c4076eecd48086cbee19c09d03d9edaf7f85facc83fdb7cb44a79a04",
+      "resolved_from": "registry.k8s.io/kube-scheduler@sha256:30b53ba2fbd7bfc563614875be6d6f7c17816c4203f4fcee4ce6224e26d5566e"
     },
     {
       "original": "registry.k8s.io/kube-proxy:v1.37.4",
-      "reference": "registry.k8s.io/kube-proxy@sha256:17f827b6639526fe989761cc7604025506189ed31cd16c9400c711cdf6bdce7f"
+      "reference": "registry.k8s.io/kube-proxy@sha256:4e7509161ae8680b8ca2a6b14c9dcffb5534235ca63952003d16811a74d582d7",
+      "resolved_from": "registry.k8s.io/kube-proxy@sha256:17f827b6639526fe989761cc7604025506189ed31cd16c9400c711cdf6bdce7f"
     },
     {
       "original": "registry.k8s.io/coredns/coredns:v1.14.6",

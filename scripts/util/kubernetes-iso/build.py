@@ -17,6 +17,7 @@
 import argparse
 import datetime
 import hashlib
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -158,6 +159,40 @@ def download(file, target, cache):
     shutil.copyfile(cached, target)
 
 
+def copy_docker_manifest(reference, raw, archive, alias):
+    """Wrap Docker V2 manifest bytes without changing the upstream image digest."""
+    manifest = json.loads(raw)
+    digest = reference.split('@sha256:')[1]
+    with tempfile.TemporaryDirectory(prefix='mold-docker-image-') as temporary:
+        source = Path(temporary)
+        registry(['skopeo', 'copy', '--preserve-digests', 'docker://' + reference, 'dir:' + temporary])
+        if (source / 'manifest.json').read_bytes() != raw:
+            raise ValueError('Docker source manifest changed during copy')
+        with tarfile.open(archive, 'w') as output:
+            def add_bytes(name, data):
+                entry = tarfile.TarInfo(name)
+                entry.size = len(data)
+                output.addfile(entry, io.BytesIO(data))
+
+            descriptor = {'mediaType': manifest['mediaType'], 'digest': 'sha256:' + digest, 'size': len(raw),
+                          'annotations': {'org.opencontainers.image.ref.name': alias}}
+            add_bytes('index.json', json.dumps({'schemaVersion': 2, 'manifests': [descriptor]}).encode())
+            add_bytes('oci-layout', b'{"imageLayoutVersion":"1.0.0"}')
+            add_bytes('blobs/sha256/' + digest, raw)
+            members = {entry['digest']: entry for entry in [manifest['config'], *manifest['layers']]}
+            for ref, member in members.items():
+                if not re.fullmatch(r'sha256:[a-f0-9]{64}', ref):
+                    raise ValueError('invalid Docker blob digest')
+                hex_digest = ref.split(':')[1]
+                path = source / hex_digest
+                entry = tarfile.TarInfo('blobs/sha256/' + hex_digest)
+                entry.size = path.stat().st_size
+                if entry.size != member['size'] or sha256(path) != hex_digest:
+                    raise ValueError('Docker blob does not match the upstream manifest')
+                with path.open('rb') as data:
+                    output.addfile(entry, data)
+
+
 def inspect_locked_archive(archive, digest):
     with tarfile.open(archive, 'r:') as package:
         descriptor, = json.load(package.extractfile('index.json'))['manifests']
@@ -284,9 +319,14 @@ def main():
                 cached = args.cache / (digest + archive_suffix)
                 if not cached.exists():
                     partial = args.cache / (cached.name + '.part-' + str(os.getpid()))
-                    copy_options = ['--all'] if is_index else []
+                    alias = image.get('import_alias', image['original'])
                     try:
-                        registry(['skopeo', 'copy', '--preserve-digests', *copy_options, 'docker://' + reference, 'oci-archive:' + str(partial) + ':' + image.get('import_alias', image['original'])])
+                        if json.loads(raw).get('mediaType') == 'application/vnd.docker.distribution.manifest.v2+json':
+                            copy_docker_manifest(reference, raw, partial, alias)
+                        else:
+                            copy_options = ['--all'] if is_index else []
+                            registry(['skopeo', 'copy', '--preserve-digests', *copy_options, 'docker://' + reference,
+                                      'oci-archive:' + str(partial) + ':' + alias])
                         partial.replace(cached)
                     finally:
                         partial.unlink(missing_ok=True)
