@@ -30,6 +30,7 @@ import urllib.parse
 import yaml
 
 from release_support import validate_autoscaler_production_qualification
+from release_support import csi_release_lock
 
 HERE = Path(__file__).resolve().parent
 MAX_ISO_BYTES = 2 * 1024**3
@@ -134,6 +135,7 @@ def check_recipe(recipe):
     if not sdk['version'] or not re.fullmatch('[a-f0-9]{40}', sdk['source_sha']):
         raise ValueError('Provider SDK provenance is required')
     validate_autoscaler_production_qualification(recipe)
+    csi_release_lock(recipe)
 
 
 def download(file, target, cache):

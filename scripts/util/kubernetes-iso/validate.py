@@ -29,7 +29,7 @@ import tarfile
 import tempfile
 import yaml
 
-from release_support import validate_autoscaler_production_qualification
+from release_support import validate_autoscaler_production_qualification, validate_csi_release_payload
 
 
 def hash_file(path):
@@ -154,6 +154,7 @@ def validate_payload(root, recipe, recipe_hash):
     require(required.issubset(actual_files) and all((root/x).stat().st_size>0 for x in required),'mandatory consumer payload missing or empty')
     require(manifest['features'] == recipe['features'], 'feature provenance mismatch')
     validate_autoscaler_production_qualification(manifest)
+    csi_release = validate_csi_release_payload(recipe, root)
     if recipe['features'].get('provider_ownership_v1'):
         provider = recipe['components']['provider']
         provenance = json.loads((root/'provenance/provider.json').read_text())
@@ -258,7 +259,7 @@ def validate_payload(root, recipe, recipe_hash):
                         sdk=component['sdk']
                         require(sdk['module'] in modules and sdk['version'] in modules, 'Provider binary SDK provenance mismatch')
             archive_reports.append({'reference':image['reference'],'architecture':'amd64','layers':len(diff_ids)})
-    return {'status':'PASS','scope':'ISO payload, source hashes, binary versions/ELF, Kubernetes YAML, OCI manifest/config/layer hashes; cluster lifecycle runtime is a separate gate','kubernetes_version':recipe['kubernetes_version'],'files':len(listed),'binaries':versions,'images':archive_reports,'binary_signatures':'Kubernetes official keyless signatures verified','component_binaries':'ELF and embedded Go source/SDK provenance verified','recipe_sha256':recipe_hash,'source_sha':manifest['source_sha'],'autoscaler_rbac':autoscaler_rbac}
+    return {'status':'PASS','scope':'ISO payload, source hashes, binary versions/ELF, Kubernetes YAML, OCI manifest/config/layer hashes; cluster lifecycle runtime is a separate gate','kubernetes_version':recipe['kubernetes_version'],'files':len(listed),'binaries':versions,'images':archive_reports,'binary_signatures':'Kubernetes official keyless signatures verified','component_binaries':'ELF and embedded Go source/SDK provenance verified','recipe_sha256':recipe_hash,'source_sha':manifest['source_sha'],'autoscaler_rbac':autoscaler_rbac,'csi_release':csi_release}
 
 
 def verify_containerd_import(root, images):
