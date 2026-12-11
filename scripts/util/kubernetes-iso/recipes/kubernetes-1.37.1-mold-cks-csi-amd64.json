@@ -126,38 +126,38 @@
     },
     {
       "path": "manifest.yaml",
-      "url": "https://github.com/dhslove/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-rwo-2491e6f6eb0a/manifest.yaml",
-      "sha256": "3a94fef09013497e3f9cd43fb13c7035f45d78f980a18bb75600da620d052bcf"
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-c2fae2482891/manifest.yaml",
+      "sha256": "5e4ba4f9092c6fd275682841be3f297e58a16f5759e6b7d4cdd98e22f7734500"
     },
     {
       "path": "snapshot-crds.yaml",
-      "url": "https://github.com/dhslove/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-rwo-2491e6f6eb0a/snapshot-crds.yaml",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-c2fae2482891/snapshot-crds.yaml",
       "sha256": "d27e8aff5361dc85a4e5e09ea65194f54f4a567c2a50698a939bcf0149a4b841"
     },
     {
       "path": "csi-profile.json",
-      "url": "https://github.com/dhslove/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-rwo-2491e6f6eb0a/profile.json",
-      "sha256": "9a73811cb963006036ec7c04975e71468411551ae52219b5a406d2b6b39b74c6"
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-c2fae2482891/profile.json",
+      "sha256": "749028b973dae7e3f0b3db8218817ecc51d186f5e9866c4f9b91165d9efe215d"
     },
     {
       "path": "provenance/csi-SHA256SUMS",
-      "url": "https://github.com/dhslove/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-rwo-2491e6f6eb0a/SHA256SUMS",
-      "sha256": "fde557d0e1d8f2fdc25eaf829ac10a21045b684b2273f147242f322202e7195c"
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-c2fae2482891/SHA256SUMS",
+      "sha256": "8728f92fb4135feae69fb5befe5a6e65538a11aa087019253bc68df6218e2b36"
     },
     {
       "path": "provenance/csi.json",
-      "url": "https://github.com/dhslove/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-rwo-2491e6f6eb0a/provenance.json",
-      "sha256": "7d2940c9fdd4f1b61b78d09f84994f6027d5d51142ce9e3c6ee0cca576c6ac5d"
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-c2fae2482891/provenance.json",
+      "sha256": "2da6844f336a120a3800e1e0a9adffd396c7c1c6b3b2f69c1fb46e849eb74f9e"
     },
     {
       "path": "provenance/csi-image-version.json",
-      "url": "https://github.com/dhslove/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-rwo-2491e6f6eb0a/image-version.json",
-      "sha256": "3b07ee6e4255b59fa7491d7b4feb8017ca691fa059b47f47baa7fbb2389c8067"
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-c2fae2482891/image-version.json",
+      "sha256": "aed16af7da7c575e3233ade3fcc2fdcd7851907a77d17a7802214e8c586ce84f"
     },
     {
       "path": "provenance/csi-rwo-qualification.json",
-      "url": "https://github.com/dhslove/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-rwo-2491e6f6eb0a/rwo-qualification-192.json",
-      "sha256": "92c1c04971d0b9388b4a1ef1be29394013fefecc2a2e617e134c686634ce4a07"
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-c2fae2482891/rwo-qualification-192.json",
+      "sha256": "4c7d0c09e8a284cadb065f0c512288add7daf4adf4bd2960369bc574bcfb3cc5"
     }
   ],
   "images": [
@@ -240,8 +240,9 @@
       "import_alias": "ghcr.io/dhslove/autoscaler:sha-2132862adc757e4547033e36e0502ca00f3d1762-k8s1.37"
     },
     {
-      "original": "ghcr.io/dhslove/ablestack-kubernetes-csi:mold-r1-2491e6f6eb0ad76679db4b6daf9801dd1c2bfc7b",
-      "reference": "ghcr.io/dhslove/ablestack-kubernetes-csi@sha256:d9c8f84fad1d2bb0938206874be88f14fb46dc18eba90c080c19f634f08a3041"
+      "original": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi:mold-r1-c2fae2482891ba01992412db6c2360a0da7a0a35",
+      "reference": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi@sha256:004e8d2570e4de26893d840e6b1cf39b422d46cc532eeae944699610694c3c99",
+      "import_alias": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi"
     },
     {
       "original": "registry.k8s.io/sig-storage/csi-provisioner:v5.0.1",
@@ -353,26 +354,30 @@
       "artifact_tag": "mold-k8s1.37-r1-2132862adc75"
     },
     "csi": {
-      "source_repository": "dhslove/ablestack-kubernetes-csi",
-      "source_sha": "2491e6f6eb0ad76679db4b6daf9801dd1c2bfc7b",
-      "artifact_repository": "dhslove/ablestack-kubernetes-csi",
-      "artifact_tag": "mold-csi-epic2197-rwo-2491e6f6eb0a",
-      "build_run": "https://github.com/dhslove/ablestack-kubernetes-csi/actions/runs/48676029101",
+      "source_repository": "ablecloud-team/ablestack-kubernetes-csi",
+      "source_sha": "c2fae2482891ba01992412db6c2360a0da7a0a35",
+      "artifact_repository": "ablecloud-team/ablestack-kubernetes-csi",
+      "artifact_tag": "mold-csi-epic2197-c2fae2482891",
+      "build_run": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/actions/runs/48730664696",
       "architecture": "amd64",
       "api_signature": "HMAC-SHA256",
-      "image": "ghcr.io/dhslove/ablestack-kubernetes-csi@sha256:d9c8f84fad1d2bb0938206874be88f14fb46dc18eba90c080c19f634f08a3041",
+      "image": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi@sha256:004e8d2570e4de26893d840e6b1cf39b422d46cc532eeae944699610694c3c99",
       "binary": "cloudstack-csi-driver",
       "binary_source_provenance": "go-linker-buildinfo",
       "sdk": {
         "module": "github.com/ablecloud-team/ablestack-mold-go/v2",
         "version": "v2.19.2-mold.1",
         "source": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c"
+      },
+      "archive": {
+        "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/mold-csi-epic2197-c2fae2482891/csi-image.oci.tar",
+        "sha256": "4db133ac3f1bf1574a678d9feb6d9236039f76ce85adb4fef9f2c7bb76ec28d3"
       }
     }
   },
   "features": {
     "csi": true,
-    "csi_reason": "Explicit opt-in HMAC-SHA256 CSI and verified GFS2/RBD RWO provisioner profile",
+    "csi_reason": "Explicit opt-in HMAC-SHA256 CSI for GFS2/RBD RWO and native SharedFS file and block protocols",
     "network": "calico-3.33.0",
     "dashboard": "headlamp-0.40.1",
     "architectures": [
@@ -453,13 +458,13 @@
       "status": "PASS",
       "kubernetes_version": "1.37.1",
       "architecture": "amd64",
-      "source_sha": "2491e6f6eb0ad76679db4b6daf9801dd1c2bfc7b",
-      "image": "ghcr.io/dhslove/ablestack-kubernetes-csi@sha256:d9c8f84fad1d2bb0938206874be88f14fb46dc18eba90c080c19f634f08a3041",
-      "scope": "192 Air Gap Kubernetes 1.37.1: qualified GFS2 and RBD RWO CSI runtime with online expansion, snapshot restore, Retain and Delete",
+      "source_sha": "c2fae2482891ba01992412db6c2360a0da7a0a35",
+      "image": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi@sha256:004e8d2570e4de26893d840e6b1cf39b422d46cc532eeae944699610694c3c99",
+      "scope": "192 Air Gap Kubernetes 1.37.1: matching driver image and GFS2/RBD RWO data, Retain and Delete",
       "evidence_urls": [
-        "https://github.com/ablecloud-team/ablestack-cloud/issues/2201",
-        "https://github.com/ablecloud-team/ablestack-cloud/issues/2202",
-        "https://github.com/dhslove/ablestack-kubernetes-csi/actions/runs/48676029101"
+        "https://github.com/ablecloud-team/ablestack-cloud/issues/2197",
+        "https://github.com/ablecloud-team/ablestack-cloud/issues/2212#issuecomment-7611825107",
+        "https://github.com/ablecloud-team/ablestack-kubernetes-csi/actions/runs/48730664696"
       ]
     }
   }

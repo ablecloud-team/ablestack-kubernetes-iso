@@ -121,7 +121,7 @@ def csi_release_lock(document, required=False):
     repository = component.get('artifact_repository')
     tag = component.get('artifact_tag')
     if not tag:
-        if required:
+        if required or component.get('archive'):
             raise ValueError('CSI Release requires a validated storage qualification and release asset lock')
         return None
 
@@ -143,8 +143,13 @@ def csi_release_lock(document, required=False):
             or 'candidate_module' in component['sdk']):
         raise ValueError('CSI Release requires a fixed release tag and official SDK')
 
+    prefix = f'https://github.com/{repository}/releases/download/{tag}/'
+    if 'archive' in component:
+        archive = component['archive']
+        if (not isinstance(archive, dict) or archive.get('url') != prefix + 'csi-image.oci.tar'
+                or not re.fullmatch(r'[a-f0-9]{64}', archive.get('sha256', ''))):
+            raise ValueError('CSI OCI archive must come from the same release with a locked checksum')
     if isinstance(document.get('files'), list):
-        prefix = f'https://github.com/{repository}/releases/download/{tag}/'
         files = {item['path']: item for item in document['files']}
         for path, asset in CSI_RELEASE_ASSETS.items():
             if files.get(path, {}).get('url') != prefix + asset:
@@ -171,11 +176,19 @@ def validate_csi_release_payload(recipe, root):
         if asset != 'SHA256SUMS' and hashlib.sha256((root / path).read_bytes()).hexdigest() != sums.get(asset):
             raise ValueError('CSI Release asset checksum mismatch: ' + asset)
 
+    component = recipe['components']['csi']
+    archive = component.get('archive')
+    if archive:
+        path = root / 'docker' / (lock['image'].split('@sha256:')[1] + '.tar')
+        expected = archive['sha256']
+        if (sums.get('csi-image.oci.tar') != expected or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected):
+            raise ValueError('CSI Release OCI archive checksum mismatch')
+
     profile = json.loads((root / 'csi-profile.json').read_text())
     provenance = json.loads((root / 'provenance/csi.json').read_text())
     version = json.loads((root / 'provenance/csi-image-version.json').read_text())
     proof = json.loads((root / 'provenance/csi-rwo-qualification.json').read_text())
-    component = recipe['components']['csi']
     if not (profile.get('binarySource') == provenance.get('sourceSHA') == version.get('gitCommit')
             == proof.get('source') == lock['source_sha']
             and profile.get('driverImage') == provenance.get('driverImage') == lock['image']

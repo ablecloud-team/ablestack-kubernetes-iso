@@ -233,28 +233,35 @@ def main():
             reference = image['reference']
             digest = reference.split('@sha256:')[1]
             print('Including ' + reference, flush=True)
-            raw = registry(['skopeo', 'inspect', '--retry-times', '3', '--raw', 'docker://' + reference])
+            archive = image_dir / (digest + '.tar')
+            csi = recipe['components'].get('csi', {})
+            locked_archive = csi.get('archive') if csi.get('image') == reference else None
+            source_image = 'docker://' + reference
+            if locked_archive:
+                download(dict(locked_archive, path='csi-image.oci.tar'), archive, args.cache)
+                source_image = 'oci-archive:' + str(archive)
+            raw = registry(['skopeo', 'inspect', '--retry-times', '3', '--raw', source_image])
             if hashlib.sha256(raw).hexdigest() != digest:
-                raise ValueError('registry manifest digest mismatch')
-            info = json.loads(registry(['skopeo', 'inspect', '--no-tags', '--retry-times', '3', 'docker://' + reference]))
+                raise ValueError('image source manifest digest mismatch')
+            info = json.loads(registry(['skopeo', 'inspect', '--no-tags', '--retry-times', '3', source_image]))
             if info['Architecture'] != 'amd64' or info['Os'] != 'linux':
                 raise ValueError('wrong image architecture: ' + reference)
             component = next((c for c in recipe['components'].values() if c.get('image') == reference), None)
             if component and (info.get('Labels', {}).get('org.opencontainers.image.revision') != component['source_sha'] or info.get('Labels', {}).get('io.ablestack.api-signature') != 'HMAC-SHA256'):
                 raise ValueError('component image/source/signature provenance mismatch')
-            archive = image_dir / (digest + '.tar')
-            is_index = 'manifests' in json.loads(raw)
-            archive_suffix = '.oci-index.tar' if is_index else '.oci.tar'
-            cached = args.cache / (digest + archive_suffix)
-            if not cached.exists():
-                partial = args.cache / (cached.name + '.part-' + str(os.getpid()))
-                copy_options = ['--all'] if is_index else []
-                try:
-                    registry(['skopeo', 'copy', '--preserve-digests', *copy_options, 'docker://' + reference, 'oci-archive:' + str(partial) + ':' + image.get('import_alias', image['original'])])
-                    partial.replace(cached)
-                finally:
-                    partial.unlink(missing_ok=True)
-            shutil.copyfile(cached, archive)
+            if not locked_archive:
+                is_index = 'manifests' in json.loads(raw)
+                archive_suffix = '.oci-index.tar' if is_index else '.oci.tar'
+                cached = args.cache / (digest + archive_suffix)
+                if not cached.exists():
+                    partial = args.cache / (cached.name + '.part-' + str(os.getpid()))
+                    copy_options = ['--all'] if is_index else []
+                    try:
+                        registry(['skopeo', 'copy', '--preserve-digests', *copy_options, 'docker://' + reference, 'oci-archive:' + str(partial) + ':' + image.get('import_alias', image['original'])])
+                        partial.replace(cached)
+                    finally:
+                        partial.unlink(missing_ok=True)
+                shutil.copyfile(cached, archive)
             images.append(dict(image, path=str(archive.relative_to(payload)), sha256=sha256(archive)))
         (payload / 'docker/images.list').write_text(''.join(Path(x['path']).name+' '+x['reference'].split('@')[0]+'\n' for x in images))
         (payload / 'kubelet.service').write_text('[Unit]\nDescription=kubelet: Kubernetes Node Agent\nDocumentation=https://kubernetes.io/docs/\nWants=network-online.target\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/bin/kubelet\nRestart=always\nStartLimitInterval=0\nRestartSec=10\n\n[Install]\nWantedBy=multi-user.target\n')

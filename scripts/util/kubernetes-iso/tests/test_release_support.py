@@ -129,6 +129,19 @@ class ProductionQualification(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'same release'):
             csi_release_lock(recipe, required=True)
 
+    def test_csi_oci_archive_must_use_the_locked_release_and_checksum(self):
+        recipe = json.loads((HERE / 'recipes/kubernetes-1.37.1-mold-cks-csi-amd64.json').read_text())
+        lock = csi_release_lock(recipe, required=True)
+        archive = {'url': f"https://github.com/{lock['repository']}/releases/download/{lock['tag']}/csi-image.oci.tar",
+                   'sha256': 'a' * 64}
+        recipe['components']['csi']['archive'] = archive
+        self.assertEqual(csi_release_lock(recipe, required=True), lock)
+        for key, wrong in [('url', archive['url'].replace(lock['tag'], 'wrong-tag')), ('sha256', 'invalid')]:
+            with self.subTest(key=key):
+                recipe['components']['csi']['archive'] = dict(archive, **{key: wrong})
+                with self.assertRaisesRegex(ValueError, 'OCI archive must come from the same release'):
+                    csi_release_lock(recipe, required=True)
+
     def test_csi_release_rejects_unqualified_recipe(self):
         legacy = json.loads((HERE / 'recipes/kubernetes-1.34.2-mold-cks-csi-amd64.json').read_text())
         with self.assertRaisesRegex(ValueError, 'validated storage qualification'):
@@ -139,6 +152,7 @@ class ProductionQualification(unittest.TestCase):
         lock = csi_release_lock(recipe, required=True)
         component = recipe['components']['csi']
         source, image = lock['source_sha'], lock['image']
+        component.pop('archive', None)
         references = {str(index): item['reference'] for index, item in enumerate(recipe['images'][-8:])}
         sdk, run = component['sdk'], component['build_run']
         version = {'gitCommit': source, 'platform': 'linux/amd64'}
