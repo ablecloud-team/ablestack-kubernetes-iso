@@ -29,7 +29,7 @@ import tarfile
 import tempfile
 import yaml
 
-from release_support import validate_autoscaler_production_qualification
+from release_support import validate_autoscaler_production_qualification, validate_csi_release_payload
 
 
 def hash_file(path):
@@ -47,6 +47,23 @@ def require(condition, message):
 
 def elf_amd64(data, name):
     require(data[:4] == b'\x7fELF' and data[4:6] == b'\x02\x01' and data[18:20] == b'\x3e\x00', 'not linux amd64 ELF: ' + name)
+
+
+def amd64_image_manifest(descriptor, blob):
+    content = json.loads(blob(descriptor['digest']))
+    if 'manifests' not in content:
+        return content
+    members = content['manifests']
+    native = [m for m in members if m.get('platform', {}).get('os') == 'linux'
+              and m.get('platform', {}).get('architecture') == 'amd64']
+    require(len(native) == 1, 'OCI image index must contain exactly one linux/amd64 manifest')
+    for member in members:
+        if member != native[0]:
+            extra = json.loads(blob(member['digest']))
+            blob(extra['config']['digest'])
+            for layer in extra['layers']:
+                blob(layer['digest'])
+    return json.loads(blob(native[0]['digest']))
 
 
 def manifest_images(node):
@@ -137,6 +154,7 @@ def validate_payload(root, recipe, recipe_hash):
     require(required.issubset(actual_files) and all((root/x).stat().st_size>0 for x in required),'mandatory consumer payload missing or empty')
     require(manifest['features'] == recipe['features'], 'feature provenance mismatch')
     validate_autoscaler_production_qualification(manifest)
+    csi_release = validate_csi_release_payload(recipe, root)
     if recipe['features'].get('provider_ownership_v1'):
         provider = recipe['components']['provider']
         provenance = json.loads((root/'provenance/provider.json').read_text())
@@ -203,7 +221,7 @@ def validate_payload(root, recipe, recipe_hash):
             descriptor=index['manifests'][0]
             require(descriptor['digest']==image['reference'].split('@')[1], 'OCI image digest changed')
             require(descriptor.get('annotations',{}).get('org.opencontainers.image.ref.name')==image.get('import_alias',image['original']),'core image import alias missing')
-            content=json.loads(blob(descriptor['digest']))
+            content=amd64_image_manifest(descriptor, blob)
             config=json.loads(blob(content['config']['digest']))
             require(config['architecture']=='amd64' and config['os']=='linux','OCI architecture mismatch')
             diff_ids=config.get('rootfs',{}).get('diff_ids',[])
@@ -241,7 +259,7 @@ def validate_payload(root, recipe, recipe_hash):
                         sdk=component['sdk']
                         require(sdk['module'] in modules and sdk['version'] in modules, 'Provider binary SDK provenance mismatch')
             archive_reports.append({'reference':image['reference'],'architecture':'amd64','layers':len(diff_ids)})
-    return {'status':'PASS','scope':'ISO payload, source hashes, binary versions/ELF, Kubernetes YAML, OCI manifest/config/layer hashes; cluster lifecycle runtime is a separate gate','kubernetes_version':recipe['kubernetes_version'],'files':len(listed),'binaries':versions,'images':archive_reports,'binary_signatures':'Kubernetes official keyless signatures verified','component_binaries':'ELF and embedded Go source/SDK provenance verified','recipe_sha256':recipe_hash,'source_sha':manifest['source_sha'],'autoscaler_rbac':autoscaler_rbac}
+    return {'status':'PASS','scope':'ISO payload, source hashes, binary versions/ELF, Kubernetes YAML, OCI manifest/config/layer hashes; cluster lifecycle runtime is a separate gate','kubernetes_version':recipe['kubernetes_version'],'files':len(listed),'binaries':versions,'images':archive_reports,'binary_signatures':'Kubernetes official keyless signatures verified','component_binaries':'ELF and embedded Go source/SDK provenance verified','recipe_sha256':recipe_hash,'source_sha':manifest['source_sha'],'autoscaler_rbac':autoscaler_rbac,'csi_release':csi_release}
 
 
 def verify_containerd_import(root, images):

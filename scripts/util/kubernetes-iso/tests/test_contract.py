@@ -27,6 +27,32 @@ def module(name):
  spec=importlib.util.spec_from_file_location(name,HERE/(name+'.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 build=module('build');validate=module('validate')
 
+class OciImageIndex(unittest.TestCase):
+ def test_native_image_and_attestation_are_resolved_from_the_index(self):
+  native_digest = 'sha256:' + '1' * 64
+  extra_digest = 'sha256:' + '2' * 64
+  config_digest = 'sha256:' + '3' * 64
+  layer_digest = 'sha256:' + '4' * 64
+  index_digest = 'sha256:' + '5' * 64
+  native = {'config': {'digest': config_digest}, 'layers': [{'digest': layer_digest}]}
+  index = {'manifests': [
+   {'digest': native_digest, 'platform': {'os': 'linux', 'architecture': 'amd64'}},
+   {'digest': extra_digest, 'platform': {'os': 'unknown', 'architecture': 'unknown'}},
+  ]}
+  blobs = {index_digest: index, native_digest: native, extra_digest: native,
+           config_digest: {}, layer_digest: {}}
+  self.assertEqual(validate.amd64_image_manifest({'digest': index_digest}, lambda d: json.dumps(blobs[d])), native)
+  del blobs[layer_digest]
+  with self.assertRaises(KeyError):
+   validate.amd64_image_manifest({'digest': index_digest}, lambda d: json.dumps(blobs[d]))
+
+ def test_index_requires_a_unique_linux_amd64_manifest(self):
+  native = {'platform': {'os': 'linux', 'architecture': 'amd64'}}
+  for members in ([], [native, native]):
+   with self.subTest(members=members), self.assertRaisesRegex(ValueError, 'exactly one linux/amd64'):
+    validate.amd64_image_manifest({'digest': 'index'}, lambda _: json.dumps({'manifests': members}))
+
+
 class RecipeGates(unittest.TestCase):
  def setUp(self):self.recipe=json.loads((HERE/'recipes/kubernetes-1.34.2-amd64.json').read_text())
  def test_supported_catalog(self):
