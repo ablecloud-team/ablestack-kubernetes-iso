@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "profile": "mold-cks",
+  "architecture": "amd64",
+  "kubernetes_version": "1.36.8",
+  "files": [
+    {
+      "path": "cni/cni-plugins-amd64.tgz",
+      "url": "https://github.com/containernetworking/plugins/releases/download/v1.7.1/cni-plugins-linux-amd64-v1.7.1.tgz",
+      "sha256": "1a28a0506bfe5bcdc981caf1a49eeab7e72da8321f1119b7be85f22621013098",
+      "version": "1.7.1"
+    },
+    {
+      "path": "headlamp.yaml",
+      "url": "https://raw.githubusercontent.com/kubernetes-sigs/headlamp/434a12263a6bd9d25f86f8bfa00d9992ac2672e3/kubernetes-headlamp.yaml",
+      "sha256": "9a893b6ce1f14660f76c5d79848e64979944125406e762f76278143cd2b863a2",
+      "version": "0.40.1"
+    },
+    {
+      "path": "k8s/kubeadm",
+      "url": "https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubeadm",
+      "sha256": "083e923e5ee688883c842aa71600fc7442aa1a11ded618d4d0b1beb9eb245456",
+      "version": "1.36.5"
+    },
+    {
+      "path": "k8s/kubeadm.sig",
+      "url": "https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubeadm.sig",
+      "sha256": "f2306a4b4aeb36ad883ce297e43666829ad3f43e7d1e9246007c67b911ab43da",
+      "version": "1.36.5"
+    },
+    {
+      "path": "k8s/kubeadm.cert",
+      "url": "https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubeadm.cert",
+      "sha256": "ee7950dd96a7d88ab4bc2ab2d580c94097d680248d25f5e267c67e4382ac56f5",
+      "version": "1.36.5"
+    },
+    {
+      "path": "k8s/kubelet",
+      "url": "https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubelet",
+      "sha256": "de833aea4f44b8d855aa240e7d7e66dca7c67a420ea600b213756b35c59935c1",
+      "version": "1.36.5"
+    },
+    {
+      "path": "k8s/kubelet.sig",
+      "url": "https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubelet.sig",
+      "sha256": "365149962924b7c70e9843118dd52469f34415c0184e78245745611e9b4d79dc",
+      "version": "1.36.5"
+    },
+    {
+      "path": "k8s/kubelet.cert",
+      "url": "https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubelet.cert",
+      "sha256": "018d56fb7705596e54266596f730b39eb9cc47d4c6b52046c8c7c8f6c821627c",
+      "version": "1.36.5"
+    },
+    {
+      "path": "k8s/kubectl",
+      "url": "https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubectl",
+      "sha256": "ce77dd448bc306a1dee7b5913fa805b2dd1d6039340b8032b17be1b1c0c79f4d",
+      "version": "1.36.5"
+    },
+    {
+      "path": "k8s/kubectl.sig",
+      "url": "https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubectl.sig",
+      "sha256": "d656764a3ed1566974f80d0aa817a78274c1866d81c088422dbe1587caf7cec1",
+      "version": "1.36.5"
+    },
+    {
+      "path": "k8s/kubectl.cert",
+      "url": "https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubectl.cert",
+      "sha256": "a27d91d4723b1fde84616c5c7e4c97c13526e7819279513084a2a164acf9c4f0",
+      "version": "1.36.5"
+    },
+    {
+      "path": "cri-tools/crictl-linux-amd64.tar.gz",
+      "url": "https://github.com/kubernetes-sigs/cri-tools/releases/download/v1.36.0/crictl-v1.36.0-linux-amd64.tar.gz",
+      "sha256": "83855e114566a8a8c44c548d515670f51de3a5e1da8b2effb59870e2f10c25a3",
+      "version": "1.36.0"
+    },
+    {
+      "path": "etcd/etcd-linux-amd64.tar.gz",
+      "url": "https://github.com/etcd-io/etcd/releases/download/v3.6.8/etcd-v3.6.8-linux-amd64.tar.gz",
+      "sha256": "cf9cfe91a4856cb90eed9c99e6aee4b708db2c7888b88a6f116281f04b0ea693",
+      "version": "3.6.8"
+    },
+    {
+      "path": "network.yaml",
+      "url": "https://raw.githubusercontent.com/projectcalico/calico/fbaa371111636a37ecc82625fce8453064a7fff2/manifests/calico.yaml",
+      "sha256": "2de8f47595fb9c41b3f47d7b767a1f8e72ecf84057af834738ff12689a234da5",
+      "version": "3.33.0"
+    },
+    {
+      "path": "provenance/provider.json",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-provider/releases/download/mold-v1.2.1-r1-5dee69546c4e/provenance.json",
+      "sha256": "4bd623a37bf3516988b1f0d699415cc3729ba3302b6097ccb54ed4c4d401c727",
+      "version": null
+    },
+    {
+      "path": "provenance/provider-go-modules.txt",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-provider/releases/download/mold-v1.2.1-r1-5dee69546c4e/go-modules.txt",
+      "sha256": "86326f610a623e28d945ae8d88454d6a5556ffbaa1305c71712fe91f6912a36d",
+      "version": null
+    },
+    {
+      "path": "provider.yaml",
+      "url": "https://raw.githubusercontent.com/ablecloud-team/ablestack-kubernetes-provider/5dee69546c4e1eeee5828c126b5282c603384f4a/deployment.yaml",
+      "sha256": "bc396f0247845442fff82fd3c240853732fa785a4da0fca47e5718e1c71c7526",
+      "version": null
+    },
+    {
+      "path": "autoscaler.yaml",
+      "url": "https://raw.githubusercontent.com/ablecloud-team/autoscaler/2132862adc757e4547033e36e0502ca00f3d1762/cluster-autoscaler/cloudprovider/cloudstack/examples/cluster-autoscaler-standard.yaml",
+      "sha256": "95529b9b0506a818c8e90273874ed81aa70f2c860233f1ed1b0f9903a7f9dfd0",
+      "version": null
+    },
+    {
+      "path": "provenance/autoscaler.json",
+      "url": "https://github.com/ablecloud-team/autoscaler/releases/download/mold-k8s1.36-r1-2132862adc75/provenance.json",
+      "sha256": "155422d150b3ada346cf1ce32cd23adefe082bb2f85d9ddcf0e724f0795fc35a",
+      "version": null
+    },
+    {
+      "path": "provenance/autoscaler-go-modules.txt",
+      "url": "https://github.com/ablecloud-team/autoscaler/releases/download/mold-k8s1.36-r1-2132862adc75/go-modules.txt",
+      "sha256": "4a57fb5102de0ad979d34e5634d8c5a78ce043f058aea8b94f921ab072c53552",
+      "version": null
+    }
+  ],
+  "images": [
+    {
+      "original": "registry.k8s.io/kube-apiserver:v1.36.8",
+      "reference": "registry.k8s.io/kube-apiserver@sha256:57a4f744434c3f8e7945be24355f9310ae3de3b783ee3f0637fda7c09530afb5",
+      "resolved_from": "registry.k8s.io/kube-apiserver@sha256:53c232344d9313d867f6d85dbc3d777e81afe16d03143e6e300a394b545ef0cf"
+    },
+    {
+      "original": "registry.k8s.io/kube-controller-manager:v1.36.8",
+      "reference": "registry.k8s.io/kube-controller-manager@sha256:c33d85316853cd3421c2328b91eeae3dcc0be20d592636c66bb6c7307a55b7ae",
+      "resolved_from": "registry.k8s.io/kube-controller-manager@sha256:8f920f0c0da7bc5b31e0135a4894aa9e3c57b77a68838499ec2035c11ef8c1f6"
+    },
+    {
+      "original": "registry.k8s.io/kube-scheduler:v1.36.8",
+      "reference": "registry.k8s.io/kube-scheduler@sha256:411c513d87a77da9bede5542a74f043dc3c28ec96709b789bf842d23744b1cb5",
+      "resolved_from": "registry.k8s.io/kube-scheduler@sha256:26efb6e760ab62325e2ae8f85098b1bab0808882e840c0771821deb816f5dc47"
+    },
+    {
+      "original": "registry.k8s.io/kube-proxy:v1.36.8",
+      "reference": "registry.k8s.io/kube-proxy@sha256:063fde963cc318a3e4f142c05baed1b36831c6a989ccaf8d8c35029e4c8cbcac",
+      "resolved_from": "registry.k8s.io/kube-proxy@sha256:ce6b96a1f74e2af3ab6d7f304d205477f5bf38033357510c3cb12f38f02290e8"
+    },
+    {
+      "original": "registry.k8s.io/coredns/coredns:v1.14.2",
+      "resolved_from": "registry.k8s.io/coredns/coredns:v1.14.2",
+      "reference": "registry.k8s.io/coredns/coredns@sha256:fd5079792b93909db3adefa91e41c3995455013394f0197c7346786ae19079fc",
+      "import_alias": "registry.k8s.io/coredns/coredns:v1.14.2"
+    },
+    {
+      "original": "registry.k8s.io/pause:3.10.2",
+      "resolved_from": "registry.k8s.io/pause:3.10.2",
+      "reference": "registry.k8s.io/pause@sha256:412c4a7219cb8a299a37337f3d87810c5340095322e15594a1637785adad0f17",
+      "import_alias": "registry.k8s.io/pause:3.10.2"
+    },
+    {
+      "original": "registry.k8s.io/etcd:3.6.8-0",
+      "resolved_from": "registry.k8s.io/etcd:3.6.8-0",
+      "reference": "registry.k8s.io/etcd@sha256:aa2b41e3f99c9a337b82f687875a63c5119e6d39bc43fc76b6c40a96f55cf391",
+      "import_alias": "registry.k8s.io/etcd:3.6.8-0"
+    },
+    {
+      "original": "quay.io/calico/calico:v3.33.0",
+      "resolved_from": "quay.io/calico/calico:v3.33.0",
+      "reference": "quay.io/calico/calico@sha256:3eba6eb95b51b337bf255ecaf5c669b4b2ba04f9f813aa89785aa6853ecf9817",
+      "import_alias": "quay.io/calico/calico:v3.33.0"
+    },
+    {
+      "original": "quay.io/calico/node:v3.33.0",
+      "resolved_from": "quay.io/calico/node:v3.33.0",
+      "reference": "quay.io/calico/node@sha256:224903e17a8d0588a6b9781331bd64935b0ef741a4208043f7dd9fcc834fc7cd",
+      "import_alias": "quay.io/calico/node:v3.33.0"
+    },
+    {
+      "original": "quay.io/calico/third-party-cni-plugins:v3.33.0",
+      "resolved_from": "quay.io/calico/third-party-cni-plugins:v3.33.0",
+      "reference": "quay.io/calico/third-party-cni-plugins@sha256:ae6464c7d8ffae03f2f26ed411a5b69e91baf31d8d538923645459f4f301a917",
+      "import_alias": "quay.io/calico/third-party-cni-plugins:v3.33.0"
+    },
+    {
+      "original": "ghcr.io/headlamp-k8s/headlamp:latest",
+      "resolved_from": "ghcr.io/headlamp-k8s/headlamp:v0.40.1",
+      "reference": "ghcr.io/headlamp-k8s/headlamp@sha256:41004fa1df8dd591ce8dbe955ba5b52558ddaee92cf6225129bc2b96413b9561",
+      "import_alias": "ghcr.io/headlamp-k8s/headlamp:v0.40.1"
+    },
+    {
+      "original": "ghcr.io/ablecloud-team/ablestack-kubernetes-provider:1.2.1-mold.1",
+      "resolved_from": "ghcr.io/dhslove/ablestack-kubernetes-provider:sha-5dee69546c4e1eeee5828c126b5282c603384f4a",
+      "reference": "ghcr.io/dhslove/ablestack-kubernetes-provider@sha256:a697a50c83bd922eeb3edd2d21f9011c61b22f29edcba47acbfbe1bcba26c563",
+      "import_alias": "ghcr.io/dhslove/ablestack-kubernetes-provider:sha-5dee69546c4e1eeee5828c126b5282c603384f4a"
+    },
+    {
+      "original": "ghcr.io/ablecloud-team/autoscaler:1.34.5-mold.1",
+      "resolved_from": "ghcr.io/dhslove/autoscaler:sha-2132862adc757e4547033e36e0502ca00f3d1762-k8s1.36",
+      "reference": "ghcr.io/dhslove/autoscaler@sha256:77e1cd39911063d6a55a5c8d99e548f6185fa312d09c9d33fa923ebf19e4a316",
+      "import_alias": "ghcr.io/dhslove/autoscaler:sha-2132862adc757e4547033e36e0502ca00f3d1762-k8s1.36"
+    }
+  ],
+  "core_images": [
+    "registry.k8s.io/kube-apiserver:v1.36.8",
+    "registry.k8s.io/kube-controller-manager:v1.36.8",
+    "registry.k8s.io/kube-scheduler:v1.36.8",
+    "registry.k8s.io/kube-proxy:v1.36.8",
+    "registry.k8s.io/coredns/coredns:v1.14.2",
+    "registry.k8s.io/pause:3.10.2",
+    "registry.k8s.io/etcd:3.6.8-0"
+  ],
+  "components": {
+    "provider": {
+      "source_repository": "ablecloud-team/ablestack-kubernetes-provider",
+      "source_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
+      "build_run": "https://github.com/dhslove/ablestack-kubernetes-provider/actions/runs/37652039471",
+      "original_baseline": "Apache Provider main 2a46b8e43382bbd1564db7a9bfa56f9caa872d13",
+      "architecture": "amd64",
+      "api_signature": "HMAC-SHA256",
+      "image": "ghcr.io/dhslove/ablestack-kubernetes-provider@sha256:a697a50c83bd922eeb3edd2d21f9011c61b22f29edcba47acbfbe1bcba26c563",
+      "binary": "cloudstack-ccm",
+      "manifest_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
+      "manifest_path": "deployment.yaml",
+      "sdk": {
+        "module": "github.com/ablecloud-team/ablestack-mold-go/v2",
+        "version": "v2.19.2-mold.1",
+        "source_sha": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c",
+        "original_baseline": "v2.19.1"
+      },
+      "features": [
+        "ownership-v1"
+      ],
+      "build_source_repository": "dhslove/ablestack-kubernetes-provider",
+      "artifact_repository": "ablecloud-team/ablestack-kubernetes-provider",
+      "artifact_tag": "mold-v1.2.1-r1-5dee69546c4e"
+    },
+    "autoscaler": {
+      "source_repository": "ablecloud-team/autoscaler",
+      "source_sha": "2132862adc757e4547033e36e0502ca00f3d1762",
+      "build_run": "https://github.com/dhslove/autoscaler/actions/runs/37557568306",
+      "original_baseline": "cluster-autoscaler-1.36.1",
+      "binary_source_sha": "35e8a280425c76a4040f57ae0fa232a952c02024",
+      "baseline_status": "stable",
+      "kubernetes_minor": "1.36",
+      "architecture": "amd64",
+      "api_signature": "HMAC-SHA256",
+      "customization_files": {
+        "client.go": "538b4149dfe18dd0e7ab0af0b22ee0da907c43ab8e759a7287475b85f571495a",
+        "mold_signing_test.go": "9415df730560eb25906a1e005ced77874264b6e3a5007381421df8bd1b5f2036",
+        "testdata/mold-signing.json": "622bd67d3ded3acc3151586d8c960b3f406a95515c23984c6ff03a9df99f97aa",
+        "cks.go": "747b9521acc863a97894a35d6fc0a56dd02b1b4ca4f0c9aa91f75615f9ddcc1e",
+        "mold_worker_identity.go": "eadc73316051cd70c921dbacdc917e5826ccf356c826c8e237ccff8e24be3d34",
+        "mold_worker_identity_test.go": "3387f00d9aedb01758943bb67a1e6e8965e849c60cd983b46427c9329c2e47c8",
+        "mold/apply-worker-identity.py": "0907ebb89e222f093d43f2fdb2a8d979386e5ab38354ff4367b21ef946728901",
+        "mold/worker-identity-provider-test.go.tmpl": "c8b43e2acfdeb735c336b002365bed3d03768e4c516188e3314ed64de6983097",
+        "mold/apply-cloud-config.py": "7f1bd133832437ada84e6126fff010e0ef9fe2a8d0dab7397e4d59f617e9cdc3",
+        "cluster-autoscaler/cloudprovider/cloudstack/cloudstack_option.go": "04696e2a7dd9671cdb57af1cae627084712cc85b027417c5f90ed6ff72590829",
+        "cluster-autoscaler/cloudprovider/cloudstack/mold_project_config_test.go": "5eccf940300820183045165d5381d5a25d5aa46cbfabb6a2f787ed955c3710d4",
+        "cluster-autoscaler/cloudprovider/cloudstack/service/mold_project_scope_test.go": "9f0dfc2a74e3956af6b2efbd591e43781c72f9e55e18898d93ab5abc5355cce7"
+      },
+      "image": "ghcr.io/dhslove/autoscaler@sha256:77e1cd39911063d6a55a5c8d99e548f6185fa312d09c9d33fa923ebf19e4a316",
+      "binary": "cluster-autoscaler",
+      "manifest_sha": "2132862adc757e4547033e36e0502ca00f3d1762",
+      "manifest_path": "cluster-autoscaler/cloudprovider/cloudstack/examples/cluster-autoscaler-standard.yaml",
+      "build_source_repository": "dhslove/autoscaler",
+      "artifact_repository": "ablecloud-team/autoscaler",
+      "artifact_tag": "mold-k8s1.36-r1-2132862adc75"
+    }
+  },
+  "features": {
+    "csi": false,
+    "csi_reason": "CloudStack CSI driver API SHA256 audit is a separate optional-profile gate; no stock SHA1 driver is embedded",
+    "network": "calico-3.33.0",
+    "dashboard": "headlamp-0.40.1",
+    "architectures": [
+      "amd64"
+    ],
+    "autoscaler": "payload mandatory; activation optional; Kubernetes 1.36; stable",
+    "runtime_validation": "Mold Europa 192 runtime qualification on the exact Kubernetes patch",
+    "node_kernel_minimum": "5.10; verify target node template before cluster deployment",
+    "runtime_qualification": {
+      "status": "PASS",
+      "method": "runtime-and-source-equivalence",
+      "kubernetes_version": "1.36.8",
+      "architecture": "amd64",
+      "scope": "192 Mold Europa KVM: 1.36.8 1.35.12, application data path through VPC LoadBalancer, native AutoScaler scale-up/down and controller rollout.",
+      "components": {
+        "provider": {
+          "source_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
+          "image": "ghcr.io/dhslove/ablestack-kubernetes-provider@sha256:a697a50c83bd922eeb3edd2d21f9011c61b22f29edcba47acbfbe1bcba26c563",
+          "sdk_source_sha": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c"
+        },
+        "autoscaler": {
+          "source_sha": "2132862adc757e4547033e36e0502ca00f3d1762",
+          "image": "ghcr.io/dhslove/autoscaler@sha256:77e1cd39911063d6a55a5c8d99e548f6185fa312d09c9d33fa923ebf19e4a316"
+        }
+      },
+      "provider_equivalence": {
+        "runtime_source_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
+        "runtime_sdk_source_sha": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c",
+        "changed_files": [],
+        "sdk_tree_diff_files": 0,
+        "qualification_boundary": "Exact promoted Provider image and SDK tested in 192 runtime"
+      },
+      "evidence_urls": [
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/pull/6#issuecomment-7620823332"
+      ]
+    },
+    "provider_ownership_v1": true
+  }
+}

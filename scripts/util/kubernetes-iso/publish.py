@@ -51,7 +51,8 @@ def verify_official_components(manifest):
   sdk=component.get('sdk')
   if sdk:
    sdk_repo=sdk['module'].removeprefix('github.com/').removesuffix('/v2')
-   if not sdk_repo.startswith('ablecloud-team/') or api('repos/'+sdk_repo+'/commits/'+sdk['version'])['sha']!=sdk['source_sha']:raise ValueError('official SDK tag source mismatch: '+name)
+   sdk_source=sdk.get('source' if name=='csi' else 'source_sha')
+   if not sdk_repo.startswith('ablecloud-team/') or not re.fullmatch('[a-f0-9]{40}', sdk_source or '') or api('repos/'+sdk_repo+'/commits/'+sdk['version'])['sha']!=sdk_source:raise ValueError('official SDK tag source mismatch: '+name)
  # Promotion changes only dependency identities. The tested Provider/SDK code must match.
  q=manifest['features']['runtime_qualification']['provider_equivalence']
  comparison=api('repos/'+manifest['components']['provider']['source_repository']+'/compare/'+q['runtime_source_sha']+'...'+manifest['components']['provider']['source_sha'])
@@ -82,11 +83,11 @@ def registration_usage_notes(registration, manifest):
 
 ## Mold Europa 검증
 
-대상 제품/소비 브랜치는 **Mold Europa / `ablecloud-team/ablestack-cloud:ablestack-europa`**입니다. 실환경 검증은 **31번 클러스터, KVM, amd64/x86_64, GFS2 Primary**에서 수행했습니다. 버전별 신규 배포·앱/데이터·Provider LB/VPC·minor별 AutoScaler 확대/축소 및 노드 생명주기 결과는 아래 qualification 증거에 연결됩니다.
+대상 제품과 소비 브랜치는 **Mold Europa / `ablecloud-team/ablestack-cloud:ablestack-europa`**입니다. 이 버전의 실환경 검증 범위와 증거를 아래에 기록합니다.
 
 - 이 ISO의 runtime qualification: **{qualification.get('status', 'pending')}** / `{qualification.get('method', '별도 판정')}`.
-- 공식 기본6종은 ISO build·독립 추출/버전·ELF·공식 바이너리 서명·매니페스트·OCI digest·격리 containerd import와 공개 전체 ISO 다운로드/SHA256을 검증했습니다.
-- 공식 SDK 신규 Provider 빌드는 race/계약 검사와 기존 실검증 구현 내용 동일성을 확인했습니다. AutoScaler는 실검증 image/binary digest를 유지했습니다. 기존 Europa 실환경 결과와 이번 공식 ISO 파일 검증을 연결하며, 이번 최종 ISO6개를 모두 새 클러스터에 다시 배포한 시험으로 확대하지 않습니다.
+- 실환경 검증 범위: {qualification.get('scope', '별도 검증 기록 참조')}.
+- 이 ISO의 바이너리 서명, 매니페스트, OCI digest, 격리 containerd 이미지 반입을 검증했습니다. 공개 파일의 SHA-256은 함께 게시한 체크섬에서 확인할 수 있습니다.
 
 {links}
 
@@ -183,7 +184,7 @@ def main():
 - Mold URL 등록 주소: {url}
 - Mold checksum: `{registration['checksum']}`
 - GitHub asset URL의 HTTP 302 다운로드에는 Mold의 `store.download.follow.redirects=true`가 다운로드 중 필요합니다. 기존 값을 기록하고 다운로드 완료 후 운영 정책에 맞게 복원합니다.
-- CSI: {'내부 SHA256 GFS2 KVM opt-in 프로파일; 고정 이미지 8개 포함, 해당 minor 런타임 시험 별도' if manifest['features'].get('csi') else '기본 프로파일에는 포함하지 않음'}.
+- CSI: {'ABLESTACK CSI 선택형 프로파일, 고정 이미지 8개와 스냅샷 CRD 포함' if manifest['features'].get('csi') else '기본 프로파일에는 포함하지 않음'}.
 - 실환경 판정: `{manifest['features'].get('runtime_qualification', {}).get('status', 'pending')}` / `{manifest['features'].get('runtime_qualification', {}).get('method', '별도 검증')}`. 공식 SDK 신규 빌드와 구현 내용 동일성, 기존 GFS2 실환경 증거의 적용 범위는 manifest의 qualification/evidence_urls를 확인합니다.
 - 클러스터 생성/확장/업그레이드 및 LB/VPC 런타임 검증의 환경·artifact 적용 범위는 별도 생명주기 기록을 따릅니다.
 ''' + registration_usage_notes(registration, manifest))
