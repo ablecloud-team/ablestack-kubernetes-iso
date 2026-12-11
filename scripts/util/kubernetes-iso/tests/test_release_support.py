@@ -120,6 +120,30 @@ class ProductionQualification(unittest.TestCase):
         r['components']['provider']['sdk']['candidate_module'] = 'github.com/dhslove/ablestack-mold-go/v2'
         self.assert_official_publish_still_rejects(r,'promoted Upstream component sources and SDK')
 
+    def test_official_csi_release_checks_sdk_source_from_profile(self):
+        recipe = json.loads((HERE / 'recipes/kubernetes-1.37.1-mold-cks-csi-amd64.json').read_text())
+        components = recipe['components']
+
+        def api(path):
+            if '/compare/' in path:
+                return {'behind_by': 0, 'total_commits': 0, 'files': []}
+            if '/releases/tags/' in path:
+                return {'draft': False, 'prerelease': False}
+            if '/commits/' in path:
+                tag = path.rsplit('/', 1)[-1]
+                if '/ablestack-mold-go/' in path:
+                    sdk = components['csi']['sdk']
+                    self.assertEqual(tag, sdk['version'])
+                    return {'sha': sdk['source']}
+                return {'sha': next(c['source_sha'] for c in components.values() if c['artifact_tag'] == tag)}
+            return {'default_branch': 'main'}
+
+        with patch.object(publisher, 'api', side_effect=api):
+            publisher.verify_official_components(recipe)
+            recipe['components']['provider']['sdk']['source_sha'] = '0' * 40
+            with self.assertRaisesRegex(ValueError, 'official SDK tag source mismatch'):
+                publisher.verify_official_components(recipe)
+
     def test_csi_release_rejects_foreign_release_input(self):
         recipe = json.loads((HERE / 'recipes/kubernetes-1.37.1-mold-cks-csi-amd64.json').read_text())
         validate = csi_release_lock(recipe, required=True)

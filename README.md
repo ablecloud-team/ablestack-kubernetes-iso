@@ -34,8 +34,11 @@ profile은 `mold-cks`, 빌드 아키텍처는 `amd64`, Mold 등록 아키텍처�
 | 1.34.9 | 1.34.5 + Mold 패치 | 3.32.2 | [JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.34.9-amd64.json) |
 | 1.34.12 | 1.34.5 + Mold 패치 | 3.32.2 | [JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.34.12-amd64.json) |
 | 1.35.9 | 1.35.2 + Mold 패치 | 3.33.0 | [JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.35.9-amd64.json) |
+| 1.35.12 | 1.35.2 + Mold 패치 | 3.33.0 | [JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.35.12-amd64.json) |
 | 1.36.5 | 1.36.1 + Mold 패치 | 3.33.0 | [JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.36.5-amd64.json) |
+| 1.36.8 | 1.36.1 + Mold 패치 | 3.33.0 | [JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.36.8-amd64.json) |
 | 1.37.1 | 고정 1.37 commit + Mold 패치; Mold 프로덕션 검증 PASS | 3.33.0 | [프로덕션 판정 JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.37.1-amd64.json) |
+| 1.37.4 | 고정 1.37 commit + Mold 패치 | 3.33.0 | [JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.37.4-amd64.json) |
 
 Provider·AutoScaler에는 Mold API의 **HMAC-SHA256** 인증을 적용한 내부 컴포넌트를 사용합니다. recipe에 SDK/source SHA·이미지 digest·빌드 출처를 고정합니다. AutoScaler는 Kubernetes minor에 맞는 원본과 내부 패치를 조합합니다. CSI는 PVC/PV 데이터 볼륨 관리가 필요한 클러스터에서 명시적으로 선택하는 별도 `mold-cks-csi` 프로파일입니다. 내부 HMAC-SHA256 CSI의 GFS2 실환경 시험은 진행했으며 공식 source/SDK 및 프로파일별 qualification·게시 단계는 기본 ISO와 별도로 관리합니다.
 
@@ -43,15 +46,26 @@ Provider·AutoScaler에는 Mold API의 **HMAC-SHA256** 인증을 적용한 내�
 
 ## 공식 Release 다운로드
 
+2026년 12월 릴리스 구성은 다음과 같습니다. 파일명과 태그에 Kubernetes 버전, 프로파일, 리비전, 빌드 소스가 표시됩니다.
+
+| 구분 | 프로파일 | Kubernetes 버전 | 리비전 |
+| --- | --- | --- | --- |
+| 기존 기본 ISO 갱신 | `mold-cks` | 1.34.2, 1.34.9, 1.34.12, 1.35.9, 1.36.5, 1.37.1 | `r2` |
+| 최신 패치 추가 | `mold-cks` | 1.35.12, 1.36.8, 1.37.4 | `r1` |
+| CSI 포함 ISO 추가 | `mold-cks-csi` | 1.37.1 | `r1` |
+
+Kubernetes 1.34 계열 ISO는 기존 환경 호환용입니다. Kubernetes의 지원 종료일은 2026년 10월 27일입니다. [Kubernetes 공식 지원 상태](https://kubernetes.io/releases/1.34/)
+
+
 빌드 없이 ISO를 사용하려면 공식 저장소의 [Releases](https://github.com/ablecloud-team/ablestack-kubernetes-iso/releases)에서 원하는 Kubernetes 버전의 게시된 Release와 assets를 선택합니다. 해당 버전의 Release가 아직 게시되지 않았다면 아래 Local 빌드 또는 Actions 검증 산출물을 사용합니다.
 
-tag는 `k8s-v<version>-mold-cks-amd64-<revision>-<source8>`, 파일 기본 이름은 `kubernetes-v<version>-mold-cks-amd64-<revision>-<source8>`입니다. `source8`은 ISO를 만든 commit SHA의 앞 8자리입니다. 사용하려는 Release의 실제 tag를 입력하여 다운로드합니다.
+태그는 `k8s-v<version>-<profile>-amd64-<revision>-<source8>`, 파일 기본 이름은 `kubernetes-v<version>-<profile>-amd64-<revision>-<source8>`입니다. `source8`은 ISO를 만든 commit SHA의 앞 8자리입니다. 사용하려는 Release의 실제 tag를 입력하여 다운로드합니다.
 
 ```bash
 set -euo pipefail
 ISO_REPOSITORY=ablecloud-team/ablestack-kubernetes-iso
 read -r -p 'Releases 페이지에서 선택한 실제 tag: ' TAG
-[[ "$TAG" =~ ^k8s-v[0-9]+\.[0-9]+\.[0-9]+-mold-cks-amd64-r[1-9][0-9]*-[a-f0-9]{8}$ ]]
+[[ "$TAG" =~ ^k8s-v[0-9]+\.[0-9]+\.[0-9]+-mold-cks(-csi)?-amd64-r[1-9][0-9]*-[a-f0-9]{8}$ ]]
 NAME="kubernetes-${TAG#k8s-}"
 BASE_URL="https://github.com/${ISO_REPOSITORY}/releases/download/${TAG}"
 mkdir -p "$HOME/work/iso-download/$TAG"
@@ -192,13 +206,13 @@ gh run download "$RUN_ID" --repo "$ISO_REPOSITORY" \
 
 각 버전의 artifact 이름은 `kubernetes-<version>-<profile>-amd64`이며 보존 기간은 **7일**입니다. artifact ZIP/Actions 페이지 URL은 Mold에 등록할 ISO 직접 다운로드 주소가 아닙니다. Local 또는 Actions 산출물은 검증한 ISO 파일을 사용하고, URL 등록에는 공개 Release나 접근 가능한 다운로드 서버의 고정 ISO 주소를 준비합니다.
 
-빌드 관련 경로를 변경한 PR은 여섯 버전 matrix를 검증하며 Release를 게시하지 않습니다. 일반 branch push 자동 실행은 [workflow](.github/workflows/kubernetes-iso.yml)의 `on.push.branches`/`paths` 필터를 따르므로 임의 fork 브랜치에서 자동 실행된다고 가정하지 않습니다.
+빌드 경로를 변경한 PR은 기본 ISO 아홉 버전과 선택형 CSI 레시피가 있는 여섯 버전을 검증합니다. 일반 branch push 자동 실행은 [workflow](.github/workflows/kubernetes-iso.yml)의 `on.push.branches`/`paths` 필터를 따르므로 임의 fork 브랜치에서 자동 실행된다고 가정하지 않습니다.
 
 현재 `publish=true`의 trial 자동 게시와 `publish.py --mode origin-trial`은 코드에 지정된 검증 저장소만 지원합니다. **임의 사용자 fork의 Release 자동 게시를 지원하는 옵션이 아닙니다.** 자신의 fork에서는 `publish=false`로 검증하고 artifact를 받습니다. 공식 게이트를 통과하는 tag 게시와 publisher 권한은 아래 유지관리 절차를 따릅니다.
 
 ## 산출물
 
-기본 이름은 `kubernetes-v<version>-mold-cks-amd64-<revision>-<source8>`입니다.
+기본 이름은 `kubernetes-v<version>-<profile>-amd64-<revision>-<source8>`입니다.
 
 | 파일 | 용도 |
 | --- | --- |
@@ -243,19 +257,19 @@ GitHub asset 주소는 **HTTP 302 redirect**를 반환합니다. 다운로드 �
 1. SDK·Provider·AutoScaler의 공식 source/릴리즈와 이미지 digest를 recipe에 반영합니다. 공식 SDK를 실제 링크한 Provider를 빌드하고 공식 component Release에 출처를 고정합니다. Origin에서 검증한 동일 AutoScaler image/바이너리를 승격할 경우 `build_source_repository`와 원래 build_run/provenance는 보존합니다. 실제 빌드 출처를 Upstream으로 바꾸어 기록하지 않습니다.
 2. minor별 stable AutoScaler 또는 검증한 정확한 빌드의 Mold 프로덕션 판정을 확보하고 Provider LB/VPC·AutoScaler·노드 생명주기 실환경 검증을 완료합니다. recipe의 `runtime_qualification`에 `PASS`와 증거 URL을 기록합니다.
 3. ISO 구현과 recipe를 공식 저장소 `main`에 병합합니다. Mold 소비 변경의 최종 브랜치는 Cloud `ablestack-europa`입니다.
-4. **Actions → Official Kubernetes ISO Release**에서 `main`, `version=all`, 새 `revision`을 선택합니다. 기본 ISO 6종을 모두 빌드·독립 검증한 뒤 버전별 immutable tag/공식 Release를 생성합니다. 한 버전만 게시하려면 해당 patch를 선택합니다. 선택형 CSI는 별도 qualification을 유지하며 이 일괄 게시 대상에 포함하지 않습니다.
+4. **Actions → Official Kubernetes ISO Release**에서 `main`, 대상 patch, 프로파일, 리비전을 선택합니다. `version=all`로 실행하면 기본 ISO 아홉 종을 같은 리비전으로 빌드·검증·게시합니다. CSI 포함 ISO는 스토리지 검증이 완료된 1.37.1을 선택합니다.
 
 ```bash
 gh workflow run release-iso.yml \
   --repo ablecloud-team/ablestack-kubernetes-iso --ref main \
-  -f version=all -f revision=r1
+  -f version=1.37.4 -f profile=mold-cks -f revision=r1
 ```
 
 기존 tag push 경로도 유지합니다. 같은 source에 여러 버전 tag가 붙을 수 있으므로 publisher는 게시할 정확한 `refs/tags/<tag>`가 source SHA를 가리키는지 검사합니다.
 
 publisher는 ISO 한 개, 독립 검증 PASS, producer 저장소·현재 HEAD·정확한 tag 일치, `upstream/main` ancestry와 위 승격 조건을 요구합니다. 직접 publisher를 실행하는 유지관리자는 `upstream` remote를 공식 저장소로 설정하고 `GITHUB_REPOSITORY=ablecloud-team/ablestack-kubernetes-iso`로 생성한 산출물과 해당 source checkout을 사용해야 합니다. Actions의 공식 게시 경로가 이 설정을 수행합니다.
 
-기존 Release/tag/asset을 교체하지 않으며 `latest`를 변경하지 않습니다. 게시 후 인증 없는 전체 ISO GET과 SHA256 대조까지 수행합니다. 전체 lifecycle/CSI qualification이 `pending`이거나 공식 component/SDK 조건이 충족되지 않으면 공식 게시가 차단됩니다. 개발 원본 commit 기반 AutoScaler도 정확한 빌드에 묶인 Mold production/PASS 판정을 충족하면 AutoScaler 출처만을 이유로 차단하지 않습니다.
+교체본은 새 리비전과 불변 태그로 게시합니다. 게시 후 인증 없는 전체 ISO 다운로드와 SHA-256 대조까지 수행합니다. 전체 lifecycle/CSI qualification이 `pending`이거나 공식 component/SDK 조건이 충족되지 않으면 공식 게시가 차단됩니다. 개발 원본 commit 기반 AutoScaler도 정확한 빌드에 묶인 Mold production/PASS 판정을 충족하면 AutoScaler 출처만을 이유로 차단하지 않습니다.
 
 ## 기여와 문제 해결
 
@@ -282,13 +296,13 @@ fork의 작업 브랜치에서 변경하고 검증한 뒤 자신의 `origin`에 
 
 ## 선택형 CSI ISO 프로파일
 
-기본 `mold-cks` 프로파일과 GFS2 Primary/KVM 시험용 `mold-cks-csi` 프로파일을 각각 빌드합니다. Actions의 `profile` 입력으로 선택하며, Origin 변경 검증은 지원 버전 6개와 두 프로파일의 조합으로 진행합니다. CSI 프로파일은 SHA256 내부 드라이버·sidecar 이미지 8개·snapshot CRD·프로파일 체크섬을 함께 포함합니다. 기본 ISO의 CSI 활성화 여부는 바뀌지 않습니다.
+CSI 포함 ISO는 Actions의 `profile=mold-cks-csi`로 선택합니다. 1.37.1에는 검증된 ABLESTACK CSI와 digest가 고정된 이미지 8개, 스냅샷 CRD, 프로파일 체크섬이 들어 있습니다. [192 Air Gap에서 자동 설치와 GFS2·RBD·SharedFS PVC를 검증한 기록](https://github.com/ablecloud-team/ablestack-cloud/issues/2197#issuecomment-7613670920)
 
 Upstream을 clone하거나 fork한 저장소에서는 아래 recipe를 사용해 CSI ISO를 빌드할 수 있습니다. `--revision`과 source SHA가 산출물 식별자에 포함되므로 이미 등록한 ISO를 덮어쓰지 않습니다.
 
 ```bash
 scripts/util/create-kubernetes-binaries-iso.sh \
-  --recipe scripts/util/kubernetes-iso/recipes/kubernetes-1.34.12-mold-cks-csi-amd64.json \
+  --recipe scripts/util/kubernetes-iso/recipes/kubernetes-1.37.1-mold-cks-csi-amd64.json \
   --output /home/ablecloud/work/iso-output --revision r1
 ```
 

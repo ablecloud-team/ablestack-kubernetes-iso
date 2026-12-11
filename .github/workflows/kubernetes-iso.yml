@@ -26,7 +26,7 @@ on:
         description: Exact Kubernetes patch version in the checked-in recipe
         required: true
         type: choice
-        options: ['1.34.2', '1.34.9', '1.34.12', '1.35.9', '1.36.5', '1.37.1']
+        options: ['1.34.2', '1.34.9', '1.34.12', '1.35.9', '1.35.12', '1.36.5', '1.36.8', '1.37.1', '1.37.4']
       profile:
         description: Basic lifecycle payload or opt-in Mold GFS2 KVM CSI payload
         type: choice
@@ -57,6 +57,13 @@ jobs:
       matrix:
         version: ['1.34.2', '1.34.9', '1.34.12', '1.35.9', '1.36.5', '1.37.1']
         profile: ['mold-cks', 'mold-cks-csi']
+        include:
+          - version: '1.35.12'
+            profile: mold-cks
+          - version: '1.36.8'
+            profile: mold-cks
+          - version: '1.37.4'
+            profile: mold-cks
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -110,6 +117,13 @@ jobs:
       matrix:
         version: ['1.34.2', '1.34.9', '1.34.12', '1.35.9', '1.36.5', '1.37.1']
         profile: ['mold-cks', 'mold-cks-csi']
+        include:
+          - version: '1.35.12'
+            profile: mold-cks
+          - version: '1.36.8'
+            profile: mold-cks
+          - version: '1.37.4'
+            profile: mold-cks
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
