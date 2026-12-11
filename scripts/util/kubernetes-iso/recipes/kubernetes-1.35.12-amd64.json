@@ -277,14 +277,14 @@
       "amd64"
     ],
     "autoscaler": "payload mandatory; activation optional; Kubernetes 1.35; stable",
-    "runtime_validation": "Mold Europa lifecycle qualification for this exact Kubernetes patch",
+    "runtime_validation": "Mold Europa 192 runtime qualification on the exact Kubernetes patch",
     "node_kernel_minimum": "5.10; verify target node template before cluster deployment",
     "runtime_qualification": {
-      "status": "pending",
+      "status": "PASS",
       "method": "runtime-and-source-equivalence",
       "kubernetes_version": "1.35.12",
       "architecture": "amd64",
-      "scope": "Kubernetes patch release lifecycle verification pending",
+      "scope": "192 Mold Europa KVM: 1.35.12 fresh, application data path through VPC LoadBalancer, native AutoScaler scale-up/down and controller rollout.",
       "components": {
         "provider": {
           "source_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
@@ -297,16 +297,15 @@
         }
       },
       "provider_equivalence": {
-        "runtime_source_sha": "95e66eaff4d17f0e072f019e9c82c196ec10980e",
-        "runtime_sdk_source_sha": "25574a288d86e638c058721c919bb43e33c4485f",
-        "changed_files": [
-          "go.mod",
-          "go.sum"
-        ],
+        "runtime_source_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
+        "runtime_sdk_source_sha": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c",
+        "changed_files": [],
         "sdk_tree_diff_files": 0,
-        "qualification_boundary": "Official SDK rebuild/race tests plus existing runtime evidence and unchanged implementation; no fresh replacement of long-running clusters"
+        "qualification_boundary": "Exact promoted Provider image and SDK tested in 192 runtime"
       },
-      "evidence_urls": []
+      "evidence_urls": [
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/pull/6#issuecomment-7620823332"
+      ]
     },
     "provider_ownership_v1": true
   }
