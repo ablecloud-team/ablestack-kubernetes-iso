@@ -23,6 +23,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import time
 import urllib.parse
@@ -31,6 +32,7 @@ import yaml
 
 from release_support import validate_autoscaler_production_qualification
 from release_support import csi_release_lock
+from validate import amd64_image_manifest
 
 HERE = Path(__file__).resolve().parent
 MAX_ISO_BYTES = 2 * 1024**3
@@ -156,6 +158,32 @@ def download(file, target, cache):
     shutil.copyfile(cached, target)
 
 
+def inspect_locked_archive(archive, digest):
+    with tarfile.open(archive, 'r:') as package:
+        descriptor, = json.load(package.extractfile('index.json'))['manifests']
+        if descriptor['digest'] != 'sha256:' + digest:
+            raise ValueError('image source manifest digest mismatch')
+
+        def blob(reference):
+            if not re.fullmatch(r'sha256:[a-f0-9]{64}', reference):
+                raise ValueError('invalid OCI blob reference')
+            digest = reference.split(':')[1]
+            member = package.getmember('blobs/sha256/' + digest)
+            if not member.isfile():
+                raise ValueError('invalid OCI blob entry')
+            contents = package.extractfile(member).read()
+            if hashlib.sha256(contents).hexdigest() != digest:
+                raise ValueError('corrupt OCI blob')
+            return contents
+
+        manifest = amd64_image_manifest(descriptor, blob)
+        config = json.loads(blob(manifest['config']['digest']))
+        return {
+            'Architecture': config['architecture'], 'Os': config['os'],
+            'Labels': config.get('config', {}).get('Labels', {}),
+        }
+
+
 def rewrite_images(node, replacements):
     if isinstance(node, dict):
         for key, value in list(node.items()):
@@ -236,14 +264,15 @@ def main():
             archive = image_dir / (digest + '.tar')
             csi = recipe['components'].get('csi', {})
             locked_archive = csi.get('archive') if csi.get('image') == reference else None
-            source_image = 'docker://' + reference
             if locked_archive:
                 download(dict(locked_archive, path='csi-image.oci.tar'), archive, args.cache)
-                source_image = 'oci-archive:' + str(archive)
-            raw = registry(['skopeo', 'inspect', '--retry-times', '3', '--raw', source_image])
-            if hashlib.sha256(raw).hexdigest() != digest:
-                raise ValueError('image source manifest digest mismatch')
-            info = json.loads(registry(['skopeo', 'inspect', '--no-tags', '--retry-times', '3', source_image]))
+                info = inspect_locked_archive(archive, digest)
+            else:
+                source_image = 'docker://' + reference
+                raw = registry(['skopeo', 'inspect', '--retry-times', '3', '--raw', source_image])
+                if hashlib.sha256(raw).hexdigest() != digest:
+                    raise ValueError('image source manifest digest mismatch')
+                info = json.loads(registry(['skopeo', 'inspect', '--no-tags', '--retry-times', '3', source_image]))
             if info['Architecture'] != 'amd64' or info['Os'] != 'linux':
                 raise ValueError('wrong image architecture: ' + reference)
             component = next((c for c in recipe['components'].values() if c.get('image') == reference), None)
