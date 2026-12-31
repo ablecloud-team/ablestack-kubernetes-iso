@@ -394,7 +394,7 @@
     "node_kernel_minimum": "5.10; verify target node template before cluster deployment",
     "provider_ownership_v1": true,
     "csi_qualification": {
-      "status": "PASS",
+      "status": "PENDING",
       "architecture": "amd64",
       "kubernetes_version": "1.38.0",
       "source_sha": "30b4e17d679a7cef712958c31301eab47e7e72ab",
@@ -402,7 +402,8 @@
       "evidence_urls": [
         "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8253890610",
         "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8259101881",
-        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8259754211"
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8259754211",
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8264563444"
       ],
       "environments": {
         "31": {
@@ -438,7 +439,8 @@
           "csiRestart": true,
           "freshInstall": true
         }
-      }
+      },
+      "release_blocker": "https://github.com/ablecloud-team/ablestack-cloud/issues/2450"
     },
     "autoscaler_qualification": {
       "source_sha": "6d6bc1d5e0e39ca8b1d7010e0f9bbab5ece5f2e1",

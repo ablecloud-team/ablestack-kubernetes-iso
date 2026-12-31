@@ -457,7 +457,7 @@
       ]
     },
     "csi_qualification": {
-      "status": "PASS",
+      "status": "PENDING",
       "architecture": "amd64",
       "kubernetes_version": "1.37.1",
       "source_sha": "30b4e17d679a7cef712958c31301eab47e7e72ab",
@@ -467,7 +467,8 @@
         "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8252827764",
         "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8253121673",
         "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8260045378",
-        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8260293584"
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8260293584",
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8264563444"
       ],
       "environments": {
         "31": {
@@ -503,7 +504,8 @@
           "csiRestart": true,
           "freshInstall": true
         }
-      }
+      },
+      "release_blocker": "https://github.com/ablecloud-team/ablestack-cloud/issues/2450"
     }
   }
 }
