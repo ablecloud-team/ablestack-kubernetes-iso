@@ -257,7 +257,7 @@ GitHub asset 주소는 **HTTP 302 redirect**를 반환합니다. 다운로드 �
 1. SDK·Provider·AutoScaler의 공식 source/릴리즈와 이미지 digest를 recipe에 반영합니다. 공식 SDK를 실제 링크한 Provider를 빌드하고 공식 component Release에 출처를 고정합니다. Origin에서 검증한 동일 AutoScaler image/바이너리를 승격할 경우 `build_source_repository`와 원래 build_run/provenance는 보존합니다. 실제 빌드 출처를 Upstream으로 바꾸어 기록하지 않습니다.
 2. minor별 stable AutoScaler 또는 검증한 정확한 빌드의 Mold 프로덕션 판정을 확보하고 Provider LB/VPC·AutoScaler·노드 생명주기 실환경 검증을 완료합니다. recipe의 `runtime_qualification`에 `PASS`와 증거 URL을 기록합니다.
 3. ISO 구현과 recipe를 공식 저장소 `main`에 병합합니다. Mold 소비 변경의 최종 브랜치는 Cloud `ablestack-europa`입니다.
-4. **Actions → Official Kubernetes ISO Release**에서 `main`, 대상 patch, 프로파일, 리비전을 선택합니다. `version=all`은 기본 ISO 아홉 종, `version=latest-patches`는 이번에 추가한 기본 ISO 세 종을 지정한 리비전으로 게시합니다. CSI 포함 ISO는 스토리지 검증이 완료된 1.37.1을 선택합니다.
+4. **Actions → Official Kubernetes ISO Release**에서 `main`, 대상 patch, 프로파일, 리비전을 선택합니다. `version=all`은 기본 ISO 아홉 종, `version=latest-patches`는 이번에 추가한 기본 ISO 세 종을 지정한 리비전으로 게시합니다. CSI 포함 ISO는 대상 패치별 스토리지 검증이 완료된 경우에만 발행합니다.
 
 ```bash
 gh workflow run release-iso.yml \

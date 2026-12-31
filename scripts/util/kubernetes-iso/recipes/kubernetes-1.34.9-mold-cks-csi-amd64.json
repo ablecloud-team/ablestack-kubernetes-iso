@@ -243,7 +243,7 @@
     {
       "original": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi:v1.0",
       "reference": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi@sha256:35a49c0b2946abf0107ad2c78b82585e01c2a19d43b39eff067741edcd691969",
-      "import_alias": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi"
+      "import_alias": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi:v1.0"
     },
     {
       "original": "registry.k8s.io/sig-storage/csi-provisioner:v5.0.1",

@@ -126,8 +126,7 @@ def csi_release_lock(document, required=False):
                 raise ValueError('CSI asset must come from the same release: ' + path)
         elif files.get(path) != item['sha256']:
             raise ValueError('CSI manifest checksum mismatch: ' + path)
-    refs = {img['reference'] for img in document['images']}
-    if not all(item['reference'] in refs for item in CSI_PIN['images']):
+    if not all(any(item.items() <= image.items() for image in document['images']) for item in CSI_PIN['images']):
         raise ValueError('CSI driver or sidecar digest mismatch')
 
     q = document['features'].get('csi_qualification', {})

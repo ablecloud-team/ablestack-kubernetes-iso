@@ -220,7 +220,7 @@ def validate_payload(root, recipe, recipe_hash):
             require(len(index['manifests'])==1,'ambiguous OCI index')
             descriptor=index['manifests'][0]
             require(descriptor['digest']==image['reference'].split('@')[1], 'OCI image digest changed')
-            require(descriptor.get('annotations',{}).get('org.opencontainers.image.ref.name')==image.get('import_alias',image['original']),'core image import alias missing')
+            require(descriptor.get('annotations',{}).get('org.opencontainers.image.ref.name')==image.get('import_alias',image['original']),'OCI import alias mismatch: '+image['original'])
             content=amd64_image_manifest(descriptor, blob)
             config=json.loads(blob(content['config']['digest']))
             require(config['architecture']=='amd64' and config['os']=='linux','OCI architecture mismatch')
