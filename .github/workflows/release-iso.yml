@@ -20,7 +20,7 @@ on:
         description: Exact patch version, December patch batch, or all basic-profile versions
         required: true
         type: choice
-        options: [all, latest-patches, '1.34.2', '1.34.9', '1.34.12', '1.35.9', '1.35.12', '1.36.5', '1.36.8', '1.37.1', '1.37.4']
+        options: [all, latest-patches, '1.34.2', '1.34.9', '1.34.12', '1.35.9', '1.35.12', '1.36.5', '1.36.8', '1.37.1', '1.37.4','1.38.0']
         default: all
       profile:
         description: Default CKS profile or separately qualified CSI profile
@@ -53,9 +53,9 @@ jobs:
         run: |
           python3 - <<'PYCODE'
           import json, os, re
-          versions=['1.34.2','1.34.9','1.34.12','1.35.9','1.35.12','1.36.5','1.36.8','1.37.1','1.37.4']
+          versions=['1.34.2','1.34.9','1.34.12','1.35.9','1.35.12','1.36.5','1.36.8','1.37.1','1.37.4','1.38.0']
           version=os.environ['VERSION']
-          latest_patches=['1.35.12','1.36.8','1.37.4']
+          latest_patches=['1.35.12','1.36.8','1.37.4','1.38.0']
           assert version in ('all', 'latest-patches') or version in versions
           assert re.fullmatch(r'r[1-9][0-9]*',os.environ['REVISION'])
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:

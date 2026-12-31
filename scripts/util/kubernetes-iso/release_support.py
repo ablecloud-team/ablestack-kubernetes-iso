@@ -106,7 +106,19 @@ def validate_runtime_qualification(document):
 # v1.0 publishes build metadata. Storage evidence belongs to the exact ISO
 # candidate, so trial builds must work before any runtime verdict exists.
 CSI_PIN = json.loads(Path(__file__).with_name('csi-v1.0.json').read_text())
-CSI_RELEASE_ASSETS = {item['path']: item['url'].rsplit('/', 1)[1] for item in CSI_PIN['files']}
+CSI_138_PROFILE = {
+    'path': 'csi-profile.json',
+    'url': ('https://raw.githubusercontent.com/dhslove/ablestack-kubernetes-csi/'
+            '6266c758e7590e9e5593985ef51523c54e84cf61/deploy/profiles/v1.0-k8s138-amd64/profile.json'),
+    'sha256': '8bdcb730d145b37f1f6af0dd2c3b29ff0c81b6d49f1eee18affd809665293eaa',
+}
+
+
+def csi_files(version):
+    if not version.startswith('1.38.'):
+        return CSI_PIN['files']
+    return [dict(f, path='provenance/csi-v1.0-profile.json') if f['path'] == 'csi-profile.json' else f
+            for f in CSI_PIN['files']] + [CSI_138_PROFILE]
 
 
 def csi_release_lock(document, required=False):
@@ -119,7 +131,7 @@ def csi_release_lock(document, required=False):
         raise ValueError('CSI component or OCI archive differs from the official release')
     version = document['kubernetes_version']
     files = document['files']
-    for item in CSI_PIN['files']:
+    for item in csi_files(version):
         path = item['path']
         if isinstance(files, list):
             if [f for f in files if f['path'] == path] != [item]:
@@ -143,6 +155,12 @@ def csi_release_lock(document, required=False):
                 if not all(proof.get(key) is True for key in (
                         'deleteReclaimed', 'retainedAfterPvcDeletion', 'workerReconnect')):
                     raise ValueError('CSI storage evidence missing for ' + env + '/' + backend)
+        for env in ('31', '22'):
+            evidence = q['environments'][env]
+            if not all(evidence.get(key) is True for key in (
+                    'europaOfferings', 'scaleUp', 'scaleDown', 'autoscalerRestart',
+                    'sharedFSReconnect', 'csiRestart', 'freshInstall')):
+                raise ValueError('incomplete ISO runtime validation for ' + env)
         if not all(re.fullmatch(r'https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-[0-9]+', url)
                    for url in q['evidence_urls']):
             raise ValueError('CSI runtime evidence must reference the ISO qualification')
@@ -163,14 +181,18 @@ def validate_csi_release_payload(recipe, root):
     component = recipe['components']['csi']
     archive = component['archive']
     path = 'docker/' + lock['image'].split('@sha256:')[1] + '.tar'
-    for item in CSI_PIN['files'] + [dict(archive, path=path)]:
+    for item in csi_files(lock['kubernetes_version']) + [dict(archive, path=path)]:
         file = root / item['path']
         asset = item['url'].rsplit('/', 1)[1]
-        if (not file.is_file() or file.stat().st_size != item['size']
+        if (not file.is_file() or ('size' in item and file.stat().st_size != item['size'])
                 or hashlib.sha256(file.read_bytes()).hexdigest() != item['sha256']
-                or (asset != 'SHA256SUMS' and sums.get(asset) != item['sha256'])):
+                or (item != CSI_138_PROFILE and asset != 'SHA256SUMS' and sums.get(asset) != item['sha256'])):
             raise ValueError('CSI Release asset checksum mismatch: ' + asset)
     profile = json.loads((root / 'csi-profile.json').read_text())
+    if lock['kubernetes_version'].startswith('1.38.'):
+        original = json.loads((root / 'provenance/csi-v1.0-profile.json').read_text())
+        if profile != dict(original, kubernetesMinors=['1.38'], qualification='iso-runtime-candidate'):
+            raise ValueError('CSI 1.38 extension must preserve v1.0 payload')
     provenance = json.loads((root / 'provenance/csi.json').read_text())
     version = json.loads((root / 'provenance/csi-image-version.json').read_text())
     if not (profile.get('binarySource') == provenance.get('sourceSHA') == version.get('gitCommit') == lock['source_sha']

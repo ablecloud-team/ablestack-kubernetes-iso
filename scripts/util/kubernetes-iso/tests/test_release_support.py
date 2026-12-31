@@ -27,7 +27,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from release_support import autoscaler_release_basis, validate_autoscaler_production_qualification, validate_runtime_qualification
-from release_support import CSI_RELEASE_ASSETS, csi_release_lock, validate_csi_release_payload
+from release_support import csi_release_lock, validate_csi_release_payload
 
 spec = importlib.util.spec_from_file_location('iso_publish', HERE / 'publish.py')
 publisher = importlib.util.module_from_spec(spec)
@@ -187,7 +187,15 @@ class ProductionQualification(unittest.TestCase):
         q.update(status='PASS', evidence_urls=['https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-123'])
         result = dict(workerReconnect=True, deleteReclaimed=True, retainedAfterPvcDeletion=True)
         q['environments'] = {'31': {'rbd': result, 'gfs2': result}, '22': {'rbd': result}}
+        for env in q['environments'].values():
+            env.update(europaOfferings=True, scaleUp=True, scaleDown=True, autoscalerRestart=True,
+                       sharedFSReconnect=True, csiRestart=True, freshInstall=True)
         csi_release_lock(recipe, required=True)
+        for key in ('scaleUp', 'scaleDown', 'autoscalerRestart', 'europaOfferings'):
+            changed = copy.deepcopy(recipe)
+            changed['features']['csi_qualification']['environments']['22'][key] = False
+            with self.assertRaises(ValueError):
+                csi_release_lock(changed, required=True)
         for env, backend in [('31', 'gfs2'), ('31', 'rbd'), ('22', 'rbd')]:
             changed = copy.deepcopy(recipe)
             del changed['features']['csi_qualification']['environments'][env][backend]
