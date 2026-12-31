@@ -44,6 +44,7 @@ jobs:
     outputs:
       versions: ${{ steps.plan.outputs.versions }}
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - id: plan
         env:
           VERSION: ${{ inputs.version }}
@@ -56,11 +57,17 @@ jobs:
           version=os.environ['VERSION']
           latest_patches=['1.35.12','1.36.8','1.37.4']
           assert version in ('all', 'latest-patches') or version in versions
-          if os.environ['PROFILE']=='mold-cks-csi' and version!='1.37.1':
-              raise SystemExit('Only 1.37.1 has a release-locked CSI runtime qualification')
           assert re.fullmatch(r'r[1-9][0-9]*',os.environ['REVISION'])
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:
               selected = {'all': versions, 'latest-patches': latest_patches}.get(version, [version])
+              if os.environ['PROFILE'] == 'mold-cks-csi':
+                  import sys, pathlib
+                  root = pathlib.Path('scripts/util/kubernetes-iso')
+                  sys.path.insert(0, str(root))
+                  from release_support import csi_release_lock
+                  for patch in selected:
+                      recipe = root / 'recipes' / f'kubernetes-{patch}-mold-cks-csi-amd64.json'
+                      csi_release_lock(json.loads(recipe.read_text()), required=True)
               out.write('versions='+json.dumps(selected)+'\n')
           PYCODE
   iso:

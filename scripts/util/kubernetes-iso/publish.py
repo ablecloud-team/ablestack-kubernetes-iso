@@ -144,7 +144,7 @@ def main():
  tag=name.replace('kubernetes-','k8s-',1)
  manifest=json.loads((args.directory/(name+'.manifest.json')).read_text())
  validate_autoscaler_production_qualification(manifest)
- lock=csi_release_lock(manifest, required=True)
+ lock=csi_release_lock(manifest, required=args.mode=='official')
  if lock:
   if report.get('csi_release')!=lock:raise ValueError('independent CSI Release validation report does not match the ISO')
   release=api('repos/'+lock['repository']+'/releases/tags/'+lock['tag'])

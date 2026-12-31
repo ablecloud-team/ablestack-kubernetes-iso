@@ -1,0 +1,111 @@
+{
+  "component": {
+    "source_repository": "ablecloud-team/ablestack-kubernetes-csi",
+    "source_sha": "30b4e17d679a7cef712958c31301eab47e7e72ab",
+    "artifact_repository": "ablecloud-team/ablestack-kubernetes-csi",
+    "artifact_tag": "v1.0",
+    "build_run": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/actions/runs/52941496620",
+    "architecture": "amd64",
+    "api_signature": "HMAC-SHA256",
+    "image": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi@sha256:35a49c0b2946abf0107ad2c78b82585e01c2a19d43b39eff067741edcd691969",
+    "binary": "cloudstack-csi-driver",
+    "binary_source_provenance": "go-linker-buildinfo",
+    "sdk": {
+      "module": "github.com/ablecloud-team/ablestack-mold-go/v2",
+      "version": "v2.19.2-mold.1",
+      "source": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c"
+    },
+    "archive": {
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/image-amd64.oci.tar",
+      "sha256": "fcf1470946936b784a3c1c2190ecbcda6f7a83b3faa017e53df1c0a2b33bad2a",
+      "size": 39619072
+    }
+  },
+  "files": [
+    {
+      "path": "manifest.yaml",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/manifest.yaml",
+      "sha256": "a2f906690bd36e2091479c6af70dfcccc5060a2d539d5e5b9dabb6eb6db62884",
+      "size": 19153
+    },
+    {
+      "path": "snapshot-crds.yaml",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/snapshot-crds.yaml",
+      "sha256": "d27e8aff5361dc85a4e5e09ea65194f54f4a567c2a50698a939bcf0149a4b841",
+      "size": 57208
+    },
+    {
+      "path": "csi-profile.json",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/profile.json",
+      "sha256": "3a7d08745bbdd14030c8b1c038ffdc1c9ad6d4465d11c393a739005905689f29",
+      "size": 2385
+    },
+    {
+      "path": "provenance/csi-SHA256SUMS",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/SHA256SUMS",
+      "sha256": "638bf5ebd8a78bb16e15aa103c32d8a9783bece5010a88928995c55fb2c0bbf8",
+      "size": 1573
+    },
+    {
+      "path": "provenance/csi.json",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/provenance.json",
+      "sha256": "4e871a9289f43fe2c58c54c902701ff481b1fbead7ad00214c819b68a26e3aad",
+      "size": 779
+    },
+    {
+      "path": "provenance/csi-image-version.json",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/image-version.json",
+      "sha256": "dd1566234a37af802df2b3af64c452f0ff1c9117164ce48c243a489dcce118b6",
+      "size": 209
+    }
+  ],
+  "images": [
+    {
+      "original": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi:v1.0",
+      "reference": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi@sha256:35a49c0b2946abf0107ad2c78b82585e01c2a19d43b39eff067741edcd691969",
+      "import_alias": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi"
+    },
+    {
+      "original": "registry.k8s.io/sig-storage/csi-provisioner:v5.0.1",
+      "resolved_from": "registry.k8s.io/sig-storage/csi-provisioner@sha256:94add3feccf10c5191059f338e51d3a1f3ef5012e4e37ea8bd28c1a8d3d393eb",
+      "reference": "registry.k8s.io/sig-storage/csi-provisioner@sha256:94add3feccf10c5191059f338e51d3a1f3ef5012e4e37ea8bd28c1a8d3d393eb",
+      "import_alias": "registry.k8s.io/sig-storage/csi-provisioner"
+    },
+    {
+      "original": "registry.k8s.io/sig-storage/csi-attacher:v4.6.1",
+      "resolved_from": "registry.k8s.io/sig-storage/csi-attacher@sha256:a70202a7cb71dd692c4299514951ead0485345bf64d9381a09f06490d39ebf43",
+      "reference": "registry.k8s.io/sig-storage/csi-attacher@sha256:a70202a7cb71dd692c4299514951ead0485345bf64d9381a09f06490d39ebf43",
+      "import_alias": "registry.k8s.io/sig-storage/csi-attacher"
+    },
+    {
+      "original": "registry.k8s.io/sig-storage/csi-resizer:v1.11.1",
+      "resolved_from": "registry.k8s.io/sig-storage/csi-resizer@sha256:d435d5bb8637f4c0229c5eb5ce515f0718ee5dc55a49128a163f40b2a497af73",
+      "reference": "registry.k8s.io/sig-storage/csi-resizer@sha256:d435d5bb8637f4c0229c5eb5ce515f0718ee5dc55a49128a163f40b2a497af73",
+      "import_alias": "registry.k8s.io/sig-storage/csi-resizer"
+    },
+    {
+      "original": "registry.k8s.io/sig-storage/csi-snapshotter:v6.3.0",
+      "resolved_from": "registry.k8s.io/sig-storage/csi-snapshotter@sha256:50fad70a18f85ce6994ede08c383414252249f9c65a7dfc572f1eeb0c053303e",
+      "reference": "registry.k8s.io/sig-storage/csi-snapshotter@sha256:50fad70a18f85ce6994ede08c383414252249f9c65a7dfc572f1eeb0c053303e",
+      "import_alias": "registry.k8s.io/sig-storage/csi-snapshotter"
+    },
+    {
+      "original": "registry.k8s.io/sig-storage/snapshot-controller:v6.3.0",
+      "resolved_from": "registry.k8s.io/sig-storage/snapshot-controller@sha256:02b3cb265fb3aa1568a3d727d409a3d0b2f84224f6b42660bc75a0928c08538e",
+      "reference": "registry.k8s.io/sig-storage/snapshot-controller@sha256:02b3cb265fb3aa1568a3d727d409a3d0b2f84224f6b42660bc75a0928c08538e",
+      "import_alias": "registry.k8s.io/sig-storage/snapshot-controller"
+    },
+    {
+      "original": "registry.k8s.io/sig-storage/livenessprobe:v2.12.0",
+      "resolved_from": "registry.k8s.io/sig-storage/livenessprobe@sha256:9fd908d3729d6653017614c77ca29d18f5a607ba568fd4974f8daae81a965cfa",
+      "reference": "registry.k8s.io/sig-storage/livenessprobe@sha256:9fd908d3729d6653017614c77ca29d18f5a607ba568fd4974f8daae81a965cfa",
+      "import_alias": "registry.k8s.io/sig-storage/livenessprobe"
+    },
+    {
+      "original": "registry.k8s.io/sig-storage/csi-node-driver-registrar:v2.10.1",
+      "resolved_from": "registry.k8s.io/sig-storage/csi-node-driver-registrar@sha256:bf2dc90ad453963c1006d10c36eb4fd3f4e2811d8e9df003c80c4fa4b69663db",
+      "reference": "registry.k8s.io/sig-storage/csi-node-driver-registrar@sha256:bf2dc90ad453963c1006d10c36eb4fd3f4e2811d8e9df003c80c4fa4b69663db",
+      "import_alias": "registry.k8s.io/sig-storage/csi-node-driver-registrar"
+    }
+  ]
+}

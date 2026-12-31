@@ -90,57 +90,75 @@
     },
     {
       "path": "provenance/provider.json",
-      "url": "https://github.com/dhslove/ablestack-kubernetes-provider/releases/download/mold-test-95e66eaff4d1/provenance.json",
-      "sha256": "22b8f6c59e132e32fb3b72e3519e81647d4b895ff9d6113bac97bb55f0698b4e",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-provider/releases/download/mold-v1.2.1-r1-5dee69546c4e/provenance.json",
+      "sha256": "4bd623a37bf3516988b1f0d699415cc3729ba3302b6097ccb54ed4c4d401c727",
       "version": null
     },
     {
       "path": "provenance/provider-go-modules.txt",
-      "url": "https://github.com/dhslove/ablestack-kubernetes-provider/releases/download/mold-test-95e66eaff4d1/go-modules.txt",
-      "sha256": "16cf2b301bbbe23c1449cbec8967c93c84c44b52cb3705473c049cf1e6d66ee6",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-provider/releases/download/mold-v1.2.1-r1-5dee69546c4e/go-modules.txt",
+      "sha256": "86326f610a623e28d945ae8d88454d6a5556ffbaa1305c71712fe91f6912a36d",
       "version": null
     },
     {
       "path": "provider.yaml",
-      "url": "https://raw.githubusercontent.com/dhslove/ablestack-kubernetes-provider/95e66eaff4d17f0e072f019e9c82c196ec10980e/deployment.yaml",
+      "url": "https://raw.githubusercontent.com/ablecloud-team/ablestack-kubernetes-provider/5dee69546c4e1eeee5828c126b5282c603384f4a/deployment.yaml",
       "sha256": "bc396f0247845442fff82fd3c240853732fa785a4da0fca47e5718e1c71c7526",
       "version": null
     },
     {
       "path": "autoscaler.yaml",
-      "url": "https://raw.githubusercontent.com/dhslove/autoscaler/2132862adc757e4547033e36e0502ca00f3d1762/cluster-autoscaler/cloudprovider/cloudstack/examples/cluster-autoscaler-standard.yaml",
+      "url": "https://raw.githubusercontent.com/ablecloud-team/autoscaler/2132862adc757e4547033e36e0502ca00f3d1762/cluster-autoscaler/cloudprovider/cloudstack/examples/cluster-autoscaler-standard.yaml",
       "sha256": "95529b9b0506a818c8e90273874ed81aa70f2c860233f1ed1b0f9903a7f9dfd0",
       "version": null
     },
     {
       "path": "provenance/autoscaler.json",
-      "url": "https://github.com/dhslove/autoscaler/releases/download/mold-test-2132862adc75-k8s1.34/provenance.json",
+      "url": "https://github.com/ablecloud-team/autoscaler/releases/download/mold-k8s1.34-r1-2132862adc75/provenance.json",
       "sha256": "0a8e0fb61a4bca698acf7a5ec8417fd27f615243fcd44d201c5f00acd9476d40",
       "version": null
     },
     {
       "path": "provenance/autoscaler-go-modules.txt",
-      "url": "https://github.com/dhslove/autoscaler/releases/download/mold-test-2132862adc75-k8s1.34/go-modules.txt",
+      "url": "https://github.com/ablecloud-team/autoscaler/releases/download/mold-k8s1.34-r1-2132862adc75/go-modules.txt",
       "sha256": "df1168b8a295ac19fc3ae64099a1dacc83cb86c678f87571c940cdaeda09558c",
       "version": null
     },
     {
       "path": "manifest.yaml",
-      "url": "https://raw.githubusercontent.com/dhslove/ablestack-kubernetes-csi/f24ff0a1d3dfef949fc97c7f97058abf9035cdd3/deploy/profiles/mold-gfs2-amd64/manifest.yaml",
-      "sha256": "10f01e77c751070d0dda7be37e8bab168880337c79364adcdbbd7cedf158911c",
-      "version": null
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/manifest.yaml",
+      "sha256": "a2f906690bd36e2091479c6af70dfcccc5060a2d539d5e5b9dabb6eb6db62884",
+      "size": 19153
     },
     {
       "path": "snapshot-crds.yaml",
-      "url": "https://raw.githubusercontent.com/dhslove/ablestack-kubernetes-csi/f24ff0a1d3dfef949fc97c7f97058abf9035cdd3/deploy/profiles/mold-gfs2-amd64/snapshot-crds.yaml",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/snapshot-crds.yaml",
       "sha256": "d27e8aff5361dc85a4e5e09ea65194f54f4a567c2a50698a939bcf0149a4b841",
-      "version": null
+      "size": 57208
     },
     {
       "path": "csi-profile.json",
-      "url": "https://raw.githubusercontent.com/dhslove/ablestack-kubernetes-csi/f24ff0a1d3dfef949fc97c7f97058abf9035cdd3/deploy/profiles/mold-gfs2-amd64/profile.json",
-      "sha256": "3c48dd188a66cee96ce2690f7defc9d619c6c5382032ad8acf5fb5fdab20b6f9",
-      "version": null
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/profile.json",
+      "sha256": "3a7d08745bbdd14030c8b1c038ffdc1c9ad6d4465d11c393a739005905689f29",
+      "size": 2385
+    },
+    {
+      "path": "provenance/csi-SHA256SUMS",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/SHA256SUMS",
+      "sha256": "638bf5ebd8a78bb16e15aa103c32d8a9783bece5010a88928995c55fb2c0bbf8",
+      "size": 1573
+    },
+    {
+      "path": "provenance/csi.json",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/provenance.json",
+      "sha256": "4e871a9289f43fe2c58c54c902701ff481b1fbead7ad00214c819b68a26e3aad",
+      "size": 779
+    },
+    {
+      "path": "provenance/csi-image-version.json",
+      "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/image-version.json",
+      "sha256": "dd1566234a37af802df2b3af64c452f0ff1c9117164ce48c243a489dcce118b6",
+      "size": 209
     }
   ],
   "images": [
@@ -212,9 +230,9 @@
     },
     {
       "original": "ghcr.io/ablecloud-team/ablestack-kubernetes-provider:1.2.1-mold.1",
-      "resolved_from": "ghcr.io/dhslove/ablestack-kubernetes-provider:sha-95e66eaff4d17f0e072f019e9c82c196ec10980e",
-      "reference": "ghcr.io/dhslove/ablestack-kubernetes-provider@sha256:cc9715de4bc26059666ab1757b6a4217493a6ae42fb2dbde378f72c9c4c1f9d3",
-      "import_alias": "ghcr.io/dhslove/ablestack-kubernetes-provider:sha-95e66eaff4d17f0e072f019e9c82c196ec10980e"
+      "resolved_from": "ghcr.io/dhslove/ablestack-kubernetes-provider:sha-5dee69546c4e1eeee5828c126b5282c603384f4a",
+      "reference": "ghcr.io/dhslove/ablestack-kubernetes-provider@sha256:a697a50c83bd922eeb3edd2d21f9011c61b22f29edcba47acbfbe1bcba26c563",
+      "import_alias": "ghcr.io/dhslove/ablestack-kubernetes-provider:sha-5dee69546c4e1eeee5828c126b5282c603384f4a"
     },
     {
       "original": "ghcr.io/ablecloud-team/autoscaler:1.34.5-mold.1",
@@ -223,10 +241,9 @@
       "import_alias": "ghcr.io/dhslove/autoscaler:sha-2132862adc757e4547033e36e0502ca00f3d1762-k8s1.34"
     },
     {
-      "original": "ghcr.io/cloudstack/cloudstack-csi-driver:main",
-      "resolved_from": "ghcr.io/dhslove/ablestack-kubernetes-csi@sha256:e1ef5f7df4dbd155d0e57f6faa0b727b23a79482fa7dac0f5bbfff69932d0afb",
-      "reference": "ghcr.io/dhslove/ablestack-kubernetes-csi@sha256:e1ef5f7df4dbd155d0e57f6faa0b727b23a79482fa7dac0f5bbfff69932d0afb",
-      "import_alias": "ghcr.io/dhslove/ablestack-kubernetes-csi"
+      "original": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi:v1.0",
+      "reference": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi@sha256:35a49c0b2946abf0107ad2c78b82585e01c2a19d43b39eff067741edcd691969",
+      "import_alias": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi"
     },
     {
       "original": "registry.k8s.io/sig-storage/csi-provisioner:v5.0.1",
@@ -282,29 +299,31 @@
   ],
   "components": {
     "provider": {
-      "source_repository": "dhslove/ablestack-kubernetes-provider",
-      "source_sha": "95e66eaff4d17f0e072f019e9c82c196ec10980e",
-      "build_run": "https://github.com/dhslove/ablestack-kubernetes-provider/actions/runs/37554399662",
+      "source_repository": "ablecloud-team/ablestack-kubernetes-provider",
+      "source_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
+      "build_run": "https://github.com/dhslove/ablestack-kubernetes-provider/actions/runs/37652039471",
       "original_baseline": "Apache Provider main 2a46b8e43382bbd1564db7a9bfa56f9caa872d13",
       "architecture": "amd64",
       "api_signature": "HMAC-SHA256",
-      "image": "ghcr.io/dhslove/ablestack-kubernetes-provider@sha256:cc9715de4bc26059666ab1757b6a4217493a6ae42fb2dbde378f72c9c4c1f9d3",
+      "image": "ghcr.io/dhslove/ablestack-kubernetes-provider@sha256:a697a50c83bd922eeb3edd2d21f9011c61b22f29edcba47acbfbe1bcba26c563",
       "binary": "cloudstack-ccm",
-      "manifest_sha": "95e66eaff4d17f0e072f019e9c82c196ec10980e",
+      "manifest_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
       "manifest_path": "deployment.yaml",
       "sdk": {
         "module": "github.com/ablecloud-team/ablestack-mold-go/v2",
-        "candidate_module": "github.com/dhslove/ablestack-mold-go/v2",
-        "version": "v2.19.2-mold-test.3",
-        "source_sha": "25574a288d86e638c058721c919bb43e33c4485f",
+        "version": "v2.19.2-mold.1",
+        "source_sha": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c",
         "original_baseline": "v2.19.1"
       },
       "features": [
         "ownership-v1"
-      ]
+      ],
+      "build_source_repository": "dhslove/ablestack-kubernetes-provider",
+      "artifact_repository": "ablecloud-team/ablestack-kubernetes-provider",
+      "artifact_tag": "mold-v1.2.1-r1-5dee69546c4e"
     },
     "autoscaler": {
-      "source_repository": "dhslove/autoscaler",
+      "source_repository": "ablecloud-team/autoscaler",
       "source_sha": "2132862adc757e4547033e36e0502ca00f3d1762",
       "build_run": "https://github.com/dhslove/autoscaler/actions/runs/37557568306",
       "original_baseline": "cluster-autoscaler-1.34.5",
@@ -330,47 +349,86 @@
       "image": "ghcr.io/dhslove/autoscaler@sha256:83e1337f0c0f1bb0fdf6fab91fcacbb98c98ebc1b5667eb8a72c1cd0b73b8e87",
       "binary": "cluster-autoscaler",
       "manifest_sha": "2132862adc757e4547033e36e0502ca00f3d1762",
-      "manifest_path": "cluster-autoscaler/cloudprovider/cloudstack/examples/cluster-autoscaler-standard.yaml"
+      "manifest_path": "cluster-autoscaler/cloudprovider/cloudstack/examples/cluster-autoscaler-standard.yaml",
+      "build_source_repository": "dhslove/autoscaler",
+      "artifact_repository": "ablecloud-team/autoscaler",
+      "artifact_tag": "mold-k8s1.34-r1-2132862adc75"
     },
     "csi": {
-      "source_repository": "dhslove/ablestack-kubernetes-csi",
-      "source_sha": "67ccfd98668e0979771acc7084f893d2b0b4f12b",
-      "manifest_sha": "f24ff0a1d3dfef949fc97c7f97058abf9035cdd3",
-      "manifest_path": "deploy/profiles/mold-gfs2-amd64/manifest.yaml",
-      "build_run": "https://github.com/dhslove/ablestack-kubernetes-csi/actions/runs/37523098210",
+      "source_repository": "ablecloud-team/ablestack-kubernetes-csi",
+      "source_sha": "30b4e17d679a7cef712958c31301eab47e7e72ab",
+      "artifact_repository": "ablecloud-team/ablestack-kubernetes-csi",
+      "artifact_tag": "v1.0",
+      "build_run": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/actions/runs/52941496620",
       "architecture": "amd64",
       "api_signature": "HMAC-SHA256",
-      "image": "ghcr.io/dhslove/ablestack-kubernetes-csi@sha256:e1ef5f7df4dbd155d0e57f6faa0b727b23a79482fa7dac0f5bbfff69932d0afb",
+      "image": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi@sha256:35a49c0b2946abf0107ad2c78b82585e01c2a19d43b39eff067741edcd691969",
       "binary": "cloudstack-csi-driver",
       "binary_source_provenance": "go-linker-buildinfo",
       "sdk": {
         "module": "github.com/ablecloud-team/ablestack-mold-go/v2",
-        "candidate_module": "github.com/dhslove/ablestack-mold-go/v2",
-        "version": "v2.19.2-mold-test.3",
-        "source_sha": "25574a288d86e638c058721c919bb43e33c4485f"
+        "version": "v2.19.2-mold.1",
+        "source": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c"
+      },
+      "archive": {
+        "url": "https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/download/v1.0/image-amd64.oci.tar",
+        "sha256": "fcf1470946936b784a3c1c2190ecbcda6f7a83b3faa017e53df1c0a2b33bad2a",
+        "size": 39619072
       }
     }
   },
   "features": {
     "csi": true,
-    "csi_reason": "Opt-in Mold SHA256 CSI profile with immutable GFS2 KVM driver and eight pinned images",
+    "csi_reason": "Explicit opt-in HMAC-SHA256 CSI for GFS2/RBD RWO and native SharedFS file and block protocols",
     "network": "calico-3.32.2",
     "dashboard": "headlamp-0.40.1",
     "autoscaler": "payload mandatory; activation optional; Kubernetes 1.34; stable",
     "architectures": [
       "amd64"
     ],
-    "runtime_validation": "cluster lifecycle and CNI runtime compatibility are separate gates",
+    "runtime_validation": "qualified runtime evidence and code-equivalent official SDK promotion; scope/evidence locked in runtime_qualification",
     "node_kernel_minimum": "5.10; verify target node template before cluster deployment",
     "runtime_qualification": {
-      "status": "pending",
-      "scope": "Provider LoadBalancer and minor-matched AutoScaler/node lifecycle runtime gates",
-      "evidence_urls": []
+      "status": "PASS",
+      "method": "runtime-and-source-equivalence",
+      "kubernetes_version": "1.34.2",
+      "architecture": "amd64",
+      "scope": "Mold Europa/cluster31 KVM GFS2 Primary: Provider LB/VPC, native minor-matched AutoScaler and node lifecycle; official SDK source-equivalent promotion",
+      "components": {
+        "provider": {
+          "source_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
+          "image": "ghcr.io/dhslove/ablestack-kubernetes-provider@sha256:a697a50c83bd922eeb3edd2d21f9011c61b22f29edcba47acbfbe1bcba26c563",
+          "sdk_source_sha": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c"
+        },
+        "autoscaler": {
+          "source_sha": "2132862adc757e4547033e36e0502ca00f3d1762",
+          "image": "ghcr.io/dhslove/autoscaler@sha256:83e1337f0c0f1bb0fdf6fab91fcacbb98c98ebc1b5667eb8a72c1cd0b73b8e87"
+        }
+      },
+      "provider_equivalence": {
+        "runtime_source_sha": "95e66eaff4d17f0e072f019e9c82c196ec10980e",
+        "runtime_sdk_source_sha": "25574a288d86e638c058721c919bb43e33c4485f",
+        "changed_files": [
+          "go.mod",
+          "go.sum"
+        ],
+        "sdk_tree_diff_files": 0,
+        "qualification_boundary": "Official SDK rebuild/race tests plus existing runtime evidence and unchanged implementation; no fresh replacement of long-running clusters"
+      },
+      "evidence_urls": [
+        "https://github.com/ablecloud-team/ablestack-cloud/issues/1228#issuecomment-6042200472",
+        "https://github.com/ablecloud-team/ablestack-cloud/blob/c169d9a203f49ce07e038297873bc3c24cd8ffb4/docs/operations/kubernetes-lifecycle/qualification-20261007.md",
+        "https://github.com/ablecloud-team/ablestack-cloud/issues/1230",
+        "https://github.com/dhslove/ablestack-kubernetes-provider/actions/runs/37652039471"
+      ]
     },
     "provider_ownership_v1": true,
     "csi_qualification": {
-      "status": "pending",
-      "scope": "dynamic provisioning, attach, expand, reschedule, snapshot/restore, Retain, Delete, cleanup retry for this minor",
+      "status": "PENDING",
+      "architecture": "amd64",
+      "kubernetes_version": "1.34.2",
+      "source_sha": "30b4e17d679a7cef712958c31301eab47e7e72ab",
+      "image": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi@sha256:35a49c0b2946abf0107ad2c78b82585e01c2a19d43b39eff067741edcd691969",
       "evidence_urls": []
     }
   }

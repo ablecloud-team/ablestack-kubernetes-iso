@@ -296,7 +296,9 @@ fork의 작업 브랜치에서 변경하고 검증한 뒤 자신의 `origin`에 
 
 ## 선택형 CSI ISO 프로파일
 
-CSI 포함 ISO는 Actions의 `profile=mold-cks-csi`로 선택합니다. 1.37.1에는 검증된 ABLESTACK CSI와 digest가 고정된 이미지 8개, 스냅샷 CRD, 프로파일 체크섬이 들어 있습니다. [192 Air Gap에서 자동 설치와 GFS2·RBD·SharedFS PVC를 검증한 기록](https://github.com/ablecloud-team/ablestack-cloud/issues/2197#issuecomment-7613670920)
+CSI 포함 ISO는 Actions의 `profile=mold-cks-csi`로 선택합니다. 기존 9개 패치의 후보 빌드는 [CSI v1.0](https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/tag/v1.0)의 공식 OCI 파일, 설치 매니페스트, CRD, SDK 및 사이드카를 사용합니다. 기본 프로필은 그대로 유지합니다.
+
+검증 전에는 `csi_qualification.status=PENDING`으로 두고 [ISO #7](https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7)에 해당 패치의 신규 설치 결과를 기록합니다. 31번 RBD·GFS2와 22번 RBD에서 Worker 이동, Retain 및 Delete를 확인하고 SharedFS 시험을 마친 뒤에만 정식 발행을 진행합니다. 기존 r1 결과는 새 ISO의 증거로 사용하지 않습니다.
 
 Upstream을 clone하거나 fork한 저장소에서는 아래 recipe를 사용해 CSI ISO를 빌드할 수 있습니다. `--revision`과 source SHA가 산출물 식별자에 포함되므로 이미 등록한 ISO를 덮어쓰지 않습니다.
 

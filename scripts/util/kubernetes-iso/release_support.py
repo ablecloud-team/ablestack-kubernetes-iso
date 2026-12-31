@@ -17,6 +17,7 @@
 import hashlib
 import json
 import re
+from pathlib import Path
 from urllib.parse import urlparse
 
 
@@ -102,114 +103,86 @@ def validate_runtime_qualification(document):
     return qualification
 
 
-CSI_RELEASE_ASSETS = {
-    'manifest.yaml': 'manifest.yaml',
-    'snapshot-crds.yaml': 'snapshot-crds.yaml',
-    'csi-profile.json': 'profile.json',
-    'provenance/csi-SHA256SUMS': 'SHA256SUMS',
-    'provenance/csi.json': 'provenance.json',
-    'provenance/csi-image-version.json': 'image-version.json',
-    'provenance/csi-rwo-qualification.json': 'rwo-qualification-192.json',
-}
+# v1.0 publishes build metadata. Storage evidence belongs to the exact ISO
+# candidate, so trial builds must work before any runtime verdict exists.
+CSI_PIN = json.loads(Path(__file__).with_name('csi-v1.0.json').read_text())
+CSI_RELEASE_ASSETS = {item['path']: item['url'].rsplit('/', 1)[1] for item in CSI_PIN['files']}
 
 
 def csi_release_lock(document, required=False):
     if not document['features'].get('csi'):
+        if document.get('profile') == 'mold-cks-csi' or 'csi' in document['components']:
+            raise ValueError('CSI profile mismatch')
         return None
-
     component = document['components']['csi']
-    repository = component.get('artifact_repository')
-    tag = component.get('artifact_tag')
-    if not tag:
-        if required or component.get('archive'):
-            raise ValueError('CSI Release requires a validated storage qualification and release asset lock')
-        return None
-
-    qualification = document['features'].get('csi_qualification', {})
+    if component != CSI_PIN['component'] or document['profile'] != 'mold-cks-csi':
+        raise ValueError('CSI component or OCI archive differs from the official release')
     version = document['kubernetes_version']
-    if (qualification.get('status') != 'PASS'
-            or qualification.get('kubernetes_version') != version
-            or qualification.get('architecture') != 'amd64'
-            or component.get('architecture') != 'amd64'
-            or qualification.get('source_sha') != component['source_sha']
-            or qualification.get('image') != component['image']
-            or not qualification.get('evidence_urls')):
-        raise ValueError('CSI Release requires matching version, amd64 image and storage qualification')
-    if (repository != component['source_repository']
-            or not re.fullmatch(r'(ablecloud-team|dhslove)/ablestack-kubernetes-csi', repository or '')
-            or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', tag)
-            or tag in ('main', 'master', 'latest')
-            or component.get('sdk', {}).get('module') != 'github.com/ablecloud-team/ablestack-mold-go/v2'
-            or 'candidate_module' in component['sdk']):
-        raise ValueError('CSI Release requires a fixed release tag and official SDK')
-
-    prefix = f'https://github.com/{repository}/releases/download/{tag}/'
-    if 'archive' in component:
-        archive = component['archive']
-        if (not isinstance(archive, dict) or archive.get('url') != prefix + 'csi-image.oci.tar'
-                or not re.fullmatch(r'[a-f0-9]{64}', archive.get('sha256', ''))):
-            raise ValueError('CSI OCI archive must come from the same release with a locked checksum')
-    if isinstance(document.get('files'), list):
-        files = {item['path']: item for item in document['files']}
-        for path, asset in CSI_RELEASE_ASSETS.items():
-            if files.get(path, {}).get('url') != prefix + asset:
+    files = document['files']
+    for item in CSI_PIN['files']:
+        path = item['path']
+        if isinstance(files, list):
+            if [f for f in files if f['path'] == path] != [item]:
                 raise ValueError('CSI asset must come from the same release: ' + path)
+        elif files.get(path) != item['sha256']:
+            raise ValueError('CSI manifest checksum mismatch: ' + path)
+    refs = {img['reference'] for img in document['images']}
+    if not all(item['reference'] in refs for item in CSI_PIN['images']):
+        raise ValueError('CSI driver or sidecar digest mismatch')
 
-    return {
-        'repository': repository, 'tag': tag, 'source_sha': component['source_sha'],
-        'image': component['image'], 'kubernetes_version': version,
-    }
+    q = document['features'].get('csi_qualification', {})
+    if (q.get('kubernetes_version') != version or q.get('architecture') != 'amd64'
+            or document['architecture'] != 'amd64' or q.get('source_sha') != component['source_sha']
+            or q.get('image') != component['image']):
+        raise ValueError('CSI qualification version, source or image mismatch')
+    if required or q.get('status') != 'PENDING':
+        if q.get('status') != 'PASS' or not q.get('evidence_urls'):
+            raise ValueError('CSI Release requires validated storage qualification')
+        for env, backends in {'31': ('gfs2', 'rbd'), '22': ('rbd',)}.items():
+            for backend in backends:
+                proof = q.get('environments', {}).get(env, {}).get(backend, {})
+                if not all(proof.get(key) is True for key in (
+                        'deleteReclaimed', 'retainedAfterPvcDeletion', 'workerReconnect')):
+                    raise ValueError('CSI storage evidence missing for ' + env + '/' + backend)
+        if not all(re.fullmatch(r'https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-[0-9]+', url)
+                   for url in q['evidence_urls']):
+            raise ValueError('CSI runtime evidence must reference the ISO qualification')
+    return dict(repository=component['artifact_repository'], tag=component['artifact_tag'],
+                source_sha=component['source_sha'], image=component['image'], kubernetes_version=version)
 
 
 def validate_csi_release_payload(recipe, root):
     lock = csi_release_lock(recipe)
     if lock is None:
         return None
-
     sums = {}
     for line in (root / 'provenance/csi-SHA256SUMS').read_text().splitlines():
         match = re.fullmatch(r'([a-f0-9]{64})  ([A-Za-z0-9._-]+)', line)
         if not match or match[2] in sums:
             raise ValueError('invalid or duplicate CSI Release checksum entry')
         sums[match[2]] = match[1]
-    for path, asset in CSI_RELEASE_ASSETS.items():
-        if asset != 'SHA256SUMS' and hashlib.sha256((root / path).read_bytes()).hexdigest() != sums.get(asset):
-            raise ValueError('CSI Release asset checksum mismatch: ' + asset)
-
     component = recipe['components']['csi']
-    archive = component.get('archive')
-    if archive:
-        path = root / 'docker' / (lock['image'].split('@sha256:')[1] + '.tar')
-        expected = archive['sha256']
-        if (sums.get('csi-image.oci.tar') != expected or not path.is_file()
-                or hashlib.sha256(path.read_bytes()).hexdigest() != expected):
-            raise ValueError('CSI Release OCI archive checksum mismatch')
-
+    archive = component['archive']
+    path = 'docker/' + lock['image'].split('@sha256:')[1] + '.tar'
+    for item in CSI_PIN['files'] + [dict(archive, path=path)]:
+        file = root / item['path']
+        asset = item['url'].rsplit('/', 1)[1]
+        if (not file.is_file() or file.stat().st_size != item['size']
+                or hashlib.sha256(file.read_bytes()).hexdigest() != item['sha256']
+                or (asset != 'SHA256SUMS' and sums.get(asset) != item['sha256'])):
+            raise ValueError('CSI Release asset checksum mismatch: ' + asset)
     profile = json.loads((root / 'csi-profile.json').read_text())
     provenance = json.loads((root / 'provenance/csi.json').read_text())
     version = json.loads((root / 'provenance/csi-image-version.json').read_text())
-    proof = json.loads((root / 'provenance/csi-rwo-qualification.json').read_text())
-    if not (profile.get('binarySource') == provenance.get('sourceSHA') == version.get('gitCommit')
-            == proof.get('source') == lock['source_sha']
+    if not (profile.get('binarySource') == provenance.get('sourceSHA') == version.get('gitCommit') == lock['source_sha']
             and profile.get('driverImage') == provenance.get('driverImage') == lock['image']
             and profile.get('sourceRepository') == provenance.get('sourceRepository') == lock['repository']
-            and profile.get('buildRun') == provenance.get('buildRun') == proof.get('buildRun') == component['build_run']
+            and profile.get('buildRun') == provenance.get('buildRun') == component['build_run']
             and profile.get('apiSignature') == provenance.get('apiSignature') == 'HmacSHA256'
             and profile.get('sdk') == provenance.get('sdk') == component['sdk']
-            and version.get('platform') == provenance.get('architecture') == 'linux/amd64'):
+            and version.get('platform') == provenance.get('architecture') == 'linux/amd64'
+            and profile.get('driverVersion') == provenance.get('driverVersion') == version.get('driverVersion') == lock['tag']
+            and lock['kubernetes_version'].rsplit('.', 1)[0] in profile['kubernetesMinors']
+            and set(profile['images'].values()) == {i['reference'] for i in CSI_PIN['images']}):
         raise ValueError('CSI Release source, SDK, platform or image evidence mismatch')
-
-    images = profile.get('images', {})
-    backends = proof.get('backends', {})
-    required_images = {item['reference'] for item in recipe['images']}
-    if (proof.get('kubernetesVersion') != 'v' + lock['kubernetes_version']
-            or proof.get('driverVersion') != version
-            or images != proof.get('images') or len(set(images.values())) != 8
-            or lock['image'] not in images.values() or not set(images.values()).issubset(required_images)
-            or profile.get('files') != proof.get('files')
-            or set(backends) != {'gfs2', 'rbd'}
-            or not all(backend.get('deleteReclaimed') is True and backend.get('retainedAfterPvcDeletion') is True
-                       for backend in backends.values())):
-        raise ValueError('CSI Release image lock or GFS2/RBD runtime qualification mismatch')
-
     return lock

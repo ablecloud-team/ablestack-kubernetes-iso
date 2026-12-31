@@ -67,8 +67,9 @@ class RecipeGates(unittest.TestCase):
   for component in ('provider','autoscaler'):
    for suffix in ('.json','-go-modules.txt'):
     recipe=json.loads((HERE/'recipes/kubernetes-1.34.2-mold-cks-csi-amd64.json').read_text())
+    tag=recipe['components'][component].pop('artifact_tag')
     for file in recipe['files']:
-     if file['path']=='provenance/'+component+suffix:file['url']=file['url'].replace(recipe['components'][component]['source_sha'][:12],'0'*12)
+     if file['path']=='provenance/'+component+suffix:file['url']=file['url'].replace(tag,'mold-test-'+'0'*12)
     with self.subTest(component=component,suffix=suffix),self.assertRaisesRegex(ValueError,'candidate provenance source lock'):build.check_recipe(recipe)
  def test_promoted_release_rejects_different_repository_or_tag(self):
   for component in ('provider','autoscaler'):
