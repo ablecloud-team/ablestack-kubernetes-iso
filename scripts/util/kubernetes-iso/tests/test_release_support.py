@@ -177,6 +177,24 @@ class ProductionQualification(unittest.TestCase):
             with self.assertRaises(ValueError):
                 csi_release_lock(changed)
 
+    def test_csi_138_requires_both_original_and_extension(self):
+        recipe = json.loads((HERE / 'recipes/kubernetes-1.38.0-mold-cks-csi-amd64.json').read_text())
+        csi_release_lock(recipe)
+        for path in ('provenance/csi-v1.0-profile.json', 'csi-profile.json'):
+            for mutation in ('remove', 'duplicate', 'corrupt'):
+                with self.subTest(path=path, mutation=mutation):
+                    changed = copy.deepcopy(recipe)
+                    files = changed['files']
+                    entry = next(item for item in files if item['path'] == path)
+                    if mutation == 'remove':
+                        files.remove(entry)
+                    elif mutation == 'duplicate':
+                        files.append(entry.copy())
+                    else:
+                        entry['sha256'] = '0' * 64
+                    with self.assertRaisesRegex(ValueError, 'CSI asset'):
+                        csi_release_lock(changed)
+
     def test_trial_cannot_publish_without_exact_storage_results(self):
         recipe = json.loads((HERE / 'recipes/kubernetes-1.37.1-mold-cks-csi-amd64.json').read_text())
         q = recipe['features']['csi_qualification']
@@ -201,6 +219,11 @@ class ProductionQualification(unittest.TestCase):
             del changed['features']['csi_qualification']['environments'][env][backend]
             with self.assertRaises(ValueError):
                 csi_release_lock(changed, required=True)
+        changed = copy.deepcopy(recipe)
+        changed['features']['csi_qualification']['evidence_urls'] = [
+            'https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/192#issuecomment-123']
+        with self.assertRaisesRegex(ValueError, 'CSI runtime evidence'):
+            csi_release_lock(changed, required=True)
         q['kubernetes_version'] = '1.37.2'
         with self.assertRaises(ValueError):
             csi_release_lock(recipe)

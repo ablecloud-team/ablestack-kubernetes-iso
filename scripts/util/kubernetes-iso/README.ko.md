@@ -21,16 +21,25 @@
 
 공식 저장소 `ablecloud-team/ablestack-kubernetes-iso:main`을 clone하거나 사용자 fork에서 실행합니다. clone/fork 동기화·Local 환경·Actions·다운로드·등록 방법은 [저장소 README](../../../README.md)를 따릅니다.
 
-이 workflow는 Cloud 전체 Maven 빌드와 독립적으로 ISO를 생성합니다. 검증 profile은 `mold-cks` / `amd64`입니다. 아래 여섯 patch를 별도의 고정 recipe로 빌드합니다. arm64는 별도 검증 대상입니다.
+이 workflow는 Cloud 전체 Maven 빌드와 독립적으로 ISO를 생성합니다. amd64에서 `mold-cks`와 `mold-cks-csi`를 구분하며 아래 열 개 patch를 별도의 고정 recipe로 빌드합니다. arm64는 별도 검증 대상입니다.
 
 | Kubernetes | AutoScaler baseline | Calico | 구분 |
 | --- | --- | --- | --- |
 | 1.34.2 / 1.34.9 / 1.34.12 | 1.34.5 | 3.32.2 | stable 원본 + 내부 패치 |
-| 1.35.9 | 1.35.2 | 3.33.0 | stable 원본 + 내부 패치 |
-| 1.36.5 | 1.36.1 | 3.33.0 | stable 원본 + 내부 패치 |
-| 1.37.1 | 고정 1.37 commit | 3.33.0 | Mold 프로덕션 판정/실환경 PASS; 원본 출처는 development-candidate 보존 |
+| 1.35.9 / 1.35.12 | 1.35.2 | 3.33.0 | stable 원본 + 내부 패치 |
+| 1.36.5 / 1.36.8 | 1.36.1 | 3.33.0 | stable 원본 + 내부 패치 |
+| 1.37.1 / 1.37.4 | 고정 1.37 commit | 3.33.0 | 패치별 Mold 판정 필요 |
+| 1.38.0 | 4fa7fe2c6568 | 3.33.0 | 개발 소스 기반 후보, 별도 CSI 호환 프로필 |
 
-AutoScaler는 minor별 원본 인터페이스를 유지하면서 내부 SHA256 client를 적용합니다. 원본 SHA, 커스터마이징 SHA 및 파일 해시를 각각 기록합니다. 원본 고정 commit의 `development-candidate` 출처를 stable로 바꾸지 않습니다. 별도의 `features.autoscaler_qualification`에1.37.1의 Mold production/PASS 판정과 source·binary baseline·image digest·커스터마이징 해시·정확한 Kubernetes patch/minor·architecture·증거 URL을 기록합니다. [사용자 프로덕션 판정](https://github.com/ablecloud-team/ablestack-cloud/issues/1228#issuecomment-6038989411)은 정확히 검증한 빌드에 적용하며 source/digest 변경 시 재판정합니다.
+## Europa의 CSI v1.0 시험 조건
+
+새 디스크 오퍼링을 만들고 할당 방식과 대상 풀 태그를 명시합니다. RWO는 RBD와 GFS2 각각에 Delete와 Retain을 시험합니다. SharedFS는 기본 스토리지와 디스크 오퍼링의 태그를 맞춥니다. 다음 키에는 공통으로 `csi.cloudstack.apache.org/` 접두사를 붙입니다.
+
+- 신규 SharedFS는 `backend=sharedfs`, `protocol`, `network-id`, `disk-offering-id`, `service-offering-id`, `storage-id`를 지정합니다. 기본 스토리지 ID를 생략하면 Europa가 최초 DATA 생성을 거절합니다. CSI v1.0은 사용자 지정 CPU·메모리 입력을 전달하지 않으므로 CPU 코어·속도·메모리가 고정된 HA 컴퓨트 오퍼링을 선택합니다. 고정 루트 오퍼링에서는 `sharedfs-root-disk-gib`를 생략합니다.
+- 기존 소스는 Mold에서 클러스터와 SharedFS 쌍을 승인하고 `existing-sharedfs-id`를 지정합니다. SMB 원본 접근 제어에는 개별 IPv4 수신 주소가 필요합니다. 전체 수신을 같은 포트로 바로 변경할 수 없으면 사용 중인 연결이 없는 점검 시간에 UI 사전 점검을 거쳐 사용 가능한 임시 포트에서 개별 IP로 변경한 뒤 445로 복귀합니다.
+- 부하를 추가한 뒤 대기 Pod가 새 Worker에 배치되는지 확인합니다. AutoScaler 재시작 후 새 Pod의 준비 상태와 부하 해제 후 실제 Worker 감소를 별도로 확인합니다. ISO 정적 검증 결과와 구분하여 버전별로 기록합니다.
+
+AutoScaler는 minor별 원본 인터페이스를 유지하면서 내부 SHA256 client를 적용합니다. 원본 SHA, 커스터마이징 SHA 및 파일 해시를 각각 기록합니다. 원본 고정 commit의 `development-candidate` 출처를 stable로 바꾸지 않습니다. 별도의 `features.autoscaler_qualification`에 1.37.1의 Mold production/PASS 판정과 source·binary baseline·image digest·커스터마이징 해시·정확한 Kubernetes patch/minor·architecture·증거 URL을 기록합니다. [사용자 프로덕션 판정](https://github.com/ablecloud-team/ablestack-cloud/issues/1228#issuecomment-6038989411)은 정확히 검증한 빌드에 적용하며 source/digest 변경 시 재판정합니다.
 
 ## 생성 및 독립 검증
 
