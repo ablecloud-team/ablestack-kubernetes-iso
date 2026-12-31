@@ -445,12 +445,50 @@
       ]
     },
     "csi_qualification": {
-      "status": "PENDING",
+      "status": "PASS",
       "architecture": "amd64",
       "kubernetes_version": "1.37.4",
       "source_sha": "30b4e17d679a7cef712958c31301eab47e7e72ab",
       "image": "ghcr.io/ablecloud-team/ablestack-kubernetes-csi@sha256:35a49c0b2946abf0107ad2c78b82585e01c2a19d43b39eff067741edcd691969",
-      "evidence_urls": []
+      "evidence_urls": [
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8259470744",
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8264296091"
+      ],
+      "environments": {
+        "31": {
+          "rbd": {
+            "workerReconnect": true,
+            "deleteReclaimed": true,
+            "retainedAfterPvcDeletion": true
+          },
+          "gfs2": {
+            "workerReconnect": true,
+            "deleteReclaimed": true,
+            "retainedAfterPvcDeletion": true
+          },
+          "europaOfferings": true,
+          "scaleUp": true,
+          "scaleDown": true,
+          "autoscalerRestart": true,
+          "sharedFSReconnect": true,
+          "csiRestart": true,
+          "freshInstall": true
+        },
+        "22": {
+          "rbd": {
+            "workerReconnect": true,
+            "deleteReclaimed": true,
+            "retainedAfterPvcDeletion": true
+          },
+          "europaOfferings": true,
+          "scaleUp": true,
+          "scaleDown": true,
+          "autoscalerRestart": true,
+          "sharedFSReconnect": true,
+          "csiRestart": true,
+          "freshInstall": true
+        }
+      }
     }
   }
 }

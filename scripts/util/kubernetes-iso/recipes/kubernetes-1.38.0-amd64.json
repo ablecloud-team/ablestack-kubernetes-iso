@@ -108,19 +108,19 @@
     },
     {
       "path": "autoscaler.yaml",
-      "url": "https://raw.githubusercontent.com/dhslove/autoscaler/6d6bc1d5e0e39ca8b1d7010e0f9bbab5ece5f2e1/cluster-autoscaler/cloudprovider/cloudstack/examples/cluster-autoscaler-standard.yaml",
+      "url": "https://raw.githubusercontent.com/ablecloud-team/autoscaler/6d6bc1d5e0e39ca8b1d7010e0f9bbab5ece5f2e1/cluster-autoscaler/cloudprovider/cloudstack/examples/cluster-autoscaler-standard.yaml",
       "sha256": "95529b9b0506a818c8e90273874ed81aa70f2c860233f1ed1b0f9903a7f9dfd0",
       "version": null
     },
     {
       "path": "provenance/autoscaler.json",
-      "url": "https://github.com/dhslove/autoscaler/releases/download/mold-test-6d6bc1d5e0e3-k8s1.38/provenance.json",
+      "url": "https://github.com/ablecloud-team/autoscaler/releases/download/mold-k8s1.38-r1-6d6bc1d5e0e3/provenance.json",
       "sha256": "79287225dfbeda584c05a82117bf0efbd64011d4f4b5af46de4185e58eba63c0",
       "version": null
     },
     {
       "path": "provenance/autoscaler-go-modules.txt",
-      "url": "https://github.com/dhslove/autoscaler/releases/download/mold-test-6d6bc1d5e0e3-k8s1.38/go-modules.txt",
+      "url": "https://github.com/ablecloud-team/autoscaler/releases/download/mold-k8s1.38-r1-6d6bc1d5e0e3/go-modules.txt",
       "sha256": "29db018a4cfc9d7a9d8e55c8f6f08c44f90659737b4c04618b7dcc4066e9c237",
       "version": null
     }
@@ -234,7 +234,7 @@
       "artifact_tag": "mold-v1.2.1-r1-5dee69546c4e"
     },
     "autoscaler": {
-      "source_repository": "dhslove/autoscaler",
+      "source_repository": "ablecloud-team/autoscaler",
       "source_sha": "6d6bc1d5e0e39ca8b1d7010e0f9bbab5ece5f2e1",
       "build_run": "https://github.com/ablecloud-team/autoscaler/actions/runs/52952469627",
       "original_baseline": "1.38-development-source",
@@ -262,10 +262,10 @@
       "manifest_sha": "6d6bc1d5e0e39ca8b1d7010e0f9bbab5ece5f2e1",
       "manifest_path": "cluster-autoscaler/cloudprovider/cloudstack/examples/cluster-autoscaler-standard.yaml",
       "build_source_repository": "dhslove/autoscaler",
-      "artifact_repository": "dhslove/autoscaler",
-      "artifact_tag": "mold-test-6d6bc1d5e0e3-k8s1.38",
+      "artifact_repository": "ablecloud-team/autoscaler",
+      "artifact_tag": "mold-k8s1.38-r1-6d6bc1d5e0e3",
       "archive": {
-        "url": "https://github.com/dhslove/autoscaler/releases/download/mold-test-6d6bc1d5e0e3-k8s1.38/image-amd64.oci.tar",
+        "url": "https://github.com/ablecloud-team/autoscaler/releases/download/mold-k8s1.38-r1-6d6bc1d5e0e3/image-amd64.oci.tar",
         "sha256": "b55c281d442f8d7164c81b4cd27a25ed6d9f41a3410855e09889808077491758",
         "size": 25261568
       }
@@ -279,9 +279,71 @@
     "architectures": [
       "amd64"
     ],
-    "autoscaler": "Kubernetes 1.38 development candidate, requires Mold UI qualification",
-    "runtime_validation": "PENDING",
+    "autoscaler": "Kubernetes 1.38 Mold production qualification using the exact development baseline recorded in provenance",
+    "runtime_validation": "Mold Europa KVM 31 and 22, Kubernetes 1.38.0, amd64",
     "node_kernel_minimum": "5.10; verify target node template before cluster deployment",
-    "provider_ownership_v1": true
+    "provider_ownership_v1": true,
+    "autoscaler_qualification": {
+      "source_sha": "6d6bc1d5e0e39ca8b1d7010e0f9bbab5ece5f2e1",
+      "binary_source_sha": "4fa7fe2c6568f571dce899ac8cc4b22216af72a1",
+      "image": "ghcr.io/dhslove/autoscaler@sha256:20aba2376ce017cd37007b1238a341b6a18a3cf34307a8d04c1916c087a9155f",
+      "api_signature": "HMAC-SHA256",
+      "customization_files": {
+        "client.go": "538b4149dfe18dd0e7ab0af0b22ee0da907c43ab8e759a7287475b85f571495a",
+        "mold_signing_test.go": "9415df730560eb25906a1e005ced77874264b6e3a5007381421df8bd1b5f2036",
+        "testdata/mold-signing.json": "622bd67d3ded3acc3151586d8c960b3f406a95515c23984c6ff03a9df99f97aa",
+        "cks.go": "747b9521acc863a97894a35d6fc0a56dd02b1b4ca4f0c9aa91f75615f9ddcc1e",
+        "mold_worker_identity.go": "eadc73316051cd70c921dbacdc917e5826ccf356c826c8e237ccff8e24be3d34",
+        "mold_worker_identity_test.go": "3387f00d9aedb01758943bb67a1e6e8965e849c60cd983b46427c9329c2e47c8",
+        "mold/apply-worker-identity.py": "0907ebb89e222f093d43f2fdb2a8d979386e5ab38354ff4367b21ef946728901",
+        "mold/worker-identity-provider-test.go.tmpl": "c8b43e2acfdeb735c336b002365bed3d03768e4c516188e3314ed64de6983097",
+        "mold/apply-cloud-config.py": "7f1bd133832437ada84e6126fff010e0ef9fe2a8d0dab7397e4d59f617e9cdc3",
+        "cluster-autoscaler/cloudprovider/cloudstack/cloudstack_option.go": "04696e2a7dd9671cdb57af1cae627084712cc85b027417c5f90ed6ff72590829",
+        "cluster-autoscaler/cloudprovider/cloudstack/mold_project_config_test.go": "5eccf940300820183045165d5381d5a25d5aa46cbfabb6a2f787ed955c3710d4",
+        "cluster-autoscaler/cloudprovider/cloudstack/service/mold_project_scope_test.go": "9f0dfc2a74e3956af6b2efbd591e43781c72f9e55e18898d93ab5abc5355cce7"
+      },
+      "architecture": "amd64",
+      "kubernetes_minor": "1.38",
+      "status": "PASS",
+      "support_level": "production",
+      "product": "Mold",
+      "kubernetes_version": "1.38.0",
+      "scope": "Mold KVM 31 and 22, two to three workers with workload, rollout and downscale to two workers",
+      "evidence_urls": [
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8253890610",
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8259101881",
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8259754211"
+      ]
+    },
+    "runtime_qualification": {
+      "status": "PASS",
+      "method": "runtime-and-source-equivalence",
+      "kubernetes_version": "1.38.0",
+      "architecture": "amd64",
+      "scope": "Node lifecycle and AutoScaler tested on the CSI-enabled ISO. Basic ISO uses identical Provider and AutoScaler components.",
+      "components": {
+        "provider": {
+          "source_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
+          "image": "ghcr.io/dhslove/ablestack-kubernetes-provider@sha256:a697a50c83bd922eeb3edd2d21f9011c61b22f29edcba47acbfbe1bcba26c563",
+          "sdk_source_sha": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c"
+        },
+        "autoscaler": {
+          "source_sha": "6d6bc1d5e0e39ca8b1d7010e0f9bbab5ece5f2e1",
+          "image": "ghcr.io/dhslove/autoscaler@sha256:20aba2376ce017cd37007b1238a341b6a18a3cf34307a8d04c1916c087a9155f"
+        }
+      },
+      "provider_equivalence": {
+        "runtime_source_sha": "5dee69546c4e1eeee5828c126b5282c603384f4a",
+        "runtime_sdk_source_sha": "06c94ac6637fe03b795cef10ba1afde1d1e8ef8c",
+        "changed_files": [],
+        "sdk_tree_diff_files": 0,
+        "qualification_boundary": "Exact Provider and SDK source from the 31 and 22 candidate"
+      },
+      "evidence_urls": [
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8253890610",
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8259101881",
+        "https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8259754211"
+      ]
+    }
   }
 }

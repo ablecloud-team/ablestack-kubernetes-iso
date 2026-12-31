@@ -108,7 +108,7 @@ def validate_runtime_qualification(document):
 CSI_PIN = json.loads(Path(__file__).with_name('csi-v1.0.json').read_text())
 CSI_138_PROFILE = {
     'path': 'csi-profile.json',
-    'url': ('https://raw.githubusercontent.com/dhslove/ablestack-kubernetes-csi/'
+    'url': ('https://raw.githubusercontent.com/ablecloud-team/ablestack-kubernetes-csi/'
             '6266c758e7590e9e5593985ef51523c54e84cf61/deploy/profiles/v1.0-k8s138-amd64/profile.json'),
     'sha256': '8bdcb730d145b37f1f6af0dd2c3b29ff0c81b6d49f1eee18affd809665293eaa',
 }

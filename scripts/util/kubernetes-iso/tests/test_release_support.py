@@ -177,6 +177,20 @@ class ProductionQualification(unittest.TestCase):
             with self.assertRaises(ValueError):
                 csi_release_lock(changed)
 
+    def test_csi_notes_describe_verified_scope_only(self):
+        for version in ('1.34.2', '1.37.1', '1.38.0'):
+            registration = dict(name='test', kubernetesversion=version)
+            proof = dict(status='PENDING', evidence_urls=['https://example.org/validation'])
+            manifest = dict(features=dict(csi=True, csi_qualification=proof))
+            self.assertNotIn('워커 2 → 3', publisher.registration_usage_notes(registration, manifest))
+            proof['status'] = 'PASS'
+            notes = publisher.registration_usage_notes(registration, manifest)
+            self.assertIn(proof['evidence_urls'][0], notes)
+            self.assertIn('워커 2 → 3', notes)
+            self.assertEqual('NVMe/TCP 동시 사용' in notes, version != '1.34.2')
+            manifest['features']['csi'] = False
+            self.assertNotIn(proof['evidence_urls'][0], publisher.registration_usage_notes(registration, manifest))
+
     def test_csi_138_requires_both_original_and_extension(self):
         recipe = json.loads((HERE / 'recipes/kubernetes-1.38.0-mold-cks-csi-amd64.json').read_text())
         csi_release_lock(recipe)
