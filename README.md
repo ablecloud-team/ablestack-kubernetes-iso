@@ -39,6 +39,7 @@ profile은 `mold-cks`, 빌드 아키텍처는 `amd64`, Mold 등록 아키텍처�
 | 1.36.8 | 1.36.1 + Mold 패치 | 3.33.0 | [JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.36.8-amd64.json) |
 | 1.37.1 | 고정 1.37 commit + Mold 패치; Mold 프로덕션 검증 PASS | 3.33.0 | [프로덕션 판정 JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.37.1-amd64.json) |
 | 1.37.4 | 고정 1.37 commit + Mold 패치 | 3.33.0 | [JSON](scripts/util/kubernetes-iso/recipes/kubernetes-1.37.4-amd64.json) |
+| 1.38.0 | 4fa7fe2c6568 개발 소스 + Mold 패치, 고정 빌드 운영 검증 통과 | 3.33.0 | [CSI 레시피](scripts/util/kubernetes-iso/recipes/kubernetes-1.38.0-mold-cks-csi-amd64.json) |
 
 Provider·AutoScaler에는 Mold API의 **HMAC-SHA256** 인증을 적용한 내부 컴포넌트를 사용합니다. recipe에 SDK/source SHA·이미지 digest·빌드 출처를 고정합니다. AutoScaler는 Kubernetes minor에 맞는 원본과 내부 패치를 조합합니다. CSI는 PVC/PV 데이터 볼륨 관리가 필요한 클러스터에서 명시적으로 선택하는 별도 `mold-cks-csi` 프로파일입니다. 내부 HMAC-SHA256 CSI의 GFS2 실환경 시험은 진행했으며 공식 source/SDK 및 프로파일별 qualification·게시 단계는 기본 ISO와 별도로 관리합니다.
 
@@ -46,13 +47,14 @@ Provider·AutoScaler에는 Mold API의 **HMAC-SHA256** 인증을 적용한 내�
 
 ## 공식 Release 다운로드
 
-2026년 12월 릴리스 구성은 다음과 같습니다. 파일명과 태그에 Kubernetes 버전, 프로파일, 리비전, 빌드 소스가 표시됩니다.
+릴리스별 프로필과 리비전을 확인하세요. 파일명과 태그에 Kubernetes 버전, 프로파일, 리비전, 빌드 소스가 표시됩니다.
 
 | 구분 | 프로파일 | Kubernetes 버전 | 리비전 |
 | --- | --- | --- | --- |
 | 기존 기본 ISO 갱신 | `mold-cks` | 1.34.2, 1.34.9, 1.34.12, 1.35.9, 1.36.5, 1.37.1 | `r2` |
 | 최신 패치 추가 | `mold-cks` | 1.35.12, 1.36.8, 1.37.4 | `r1` |
 | CSI 포함 ISO 추가 | `mold-cks-csi` | 1.37.1 | `r1` |
+| CSI v1.0 및 1.38 호환 프로필 ([복원 시험 결과](https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8269619007)) | `mold-cks-csi` | 1.34.2, 1.34.9, 1.34.12, 1.35.9, 1.35.12, 1.36.5, 1.36.8, 1.37.1, 1.37.4, 1.38.0 | `r2` |
 
 Kubernetes 1.34 계열 ISO는 기존 환경 호환용입니다. Kubernetes의 지원 종료일은 2026년 10월 27일입니다. [Kubernetes 공식 지원 상태](https://kubernetes.io/releases/1.34/)
 
@@ -257,7 +259,7 @@ GitHub asset 주소는 **HTTP 302 redirect**를 반환합니다. 다운로드 �
 1. SDK·Provider·AutoScaler의 공식 source/릴리즈와 이미지 digest를 recipe에 반영합니다. 공식 SDK를 실제 링크한 Provider를 빌드하고 공식 component Release에 출처를 고정합니다. Origin에서 검증한 동일 AutoScaler image/바이너리를 승격할 경우 `build_source_repository`와 원래 build_run/provenance는 보존합니다. 실제 빌드 출처를 Upstream으로 바꾸어 기록하지 않습니다.
 2. minor별 stable AutoScaler 또는 검증한 정확한 빌드의 Mold 프로덕션 판정을 확보하고 Provider LB/VPC·AutoScaler·노드 생명주기 실환경 검증을 완료합니다. recipe의 `runtime_qualification`에 `PASS`와 증거 URL을 기록합니다.
 3. ISO 구현과 recipe를 공식 저장소 `main`에 병합합니다. Mold 소비 변경의 최종 브랜치는 Cloud `ablestack-europa`입니다.
-4. **Actions → Official Kubernetes ISO Release**에서 `main`, 대상 patch, 프로파일, 리비전을 선택합니다. `version=all`은 기본 ISO 아홉 종, `version=latest-patches`는 이번에 추가한 기본 ISO 세 종을 지정한 리비전으로 게시합니다. CSI 포함 ISO는 스토리지 검증이 완료된 1.37.1을 선택합니다.
+4. **Actions → Official Kubernetes ISO Release**에서 `main`, 대상 patch, 프로파일, 리비전을 선택합니다. `version=all`은 선택한 프로필의 10개 버전, `version=latest-patches`는 1.35.12, 1.36.8, 1.37.4, 1.38.0을 지정한 리비전으로 게시합니다. CSI 포함 ISO는 대상 패치별 스토리지 검증이 완료된 경우에만 발행합니다.
 
 ```bash
 gh workflow run release-iso.yml \
@@ -296,7 +298,9 @@ fork의 작업 브랜치에서 변경하고 검증한 뒤 자신의 `origin`에 
 
 ## 선택형 CSI ISO 프로파일
 
-CSI 포함 ISO는 Actions의 `profile=mold-cks-csi`로 선택합니다. 1.37.1에는 검증된 ABLESTACK CSI와 digest가 고정된 이미지 8개, 스냅샷 CRD, 프로파일 체크섬이 들어 있습니다. [192 Air Gap에서 자동 설치와 GFS2·RBD·SharedFS PVC를 검증한 기록](https://github.com/ablecloud-team/ablestack-cloud/issues/2197#issuecomment-7613670920)
+CSI 포함 ISO는 Actions의 `profile=mold-cks-csi`로 선택합니다. 10개 버전 모두 [CSI v1.0](https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/tag/v1.0)의 공식 OCI 파일, 설치 매니페스트, CRD, SDK 및 사이드카를 사용합니다. 1.38.0은 [추가 호환 프로필](https://github.com/ablecloud-team/ablestack-kubernetes-csi/pull/8)과 [검증한 AutoScaler](https://github.com/ablecloud-team/autoscaler/releases/tag/mold-k8s1.38-r1-6d6bc1d5e0e3)를 함께 사용합니다. [버전별 검증 범위와 제약](scripts/util/kubernetes-iso/README.ko.md#csi-v10-검증-범위)을 확인하세요.
+
+검증 전에는 `csi_qualification.status=PENDING`으로 두고 [ISO #7](https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7)에 해당 패치의 신규 설치 결과를 기록합니다. 31번 RBD·GFS2와 22번 RBD에서 Worker 이동, Retain 및 Delete를 확인하고 SharedFS 시험을 마친 뒤에만 정식 발행을 진행합니다. 마이너별 대표 패치에서 확장, 스냅샷 복원 및 지연 생성 후 자동 재시도를 확인합니다. 기존 r1 결과는 새 ISO의 증거로 사용하지 않습니다.
 
 Upstream을 clone하거나 fork한 저장소에서는 아래 recipe를 사용해 CSI ISO를 빌드할 수 있습니다. `--revision`과 source SHA가 산출물 식별자에 포함되므로 이미 등록한 ISO를 덮어쓰지 않습니다.
 
@@ -337,6 +341,6 @@ reclaimPolicy: Retain
 
 5. `kubectl get csidrivers`, controller Deployment/node DaemonSet의 Ready, PVC Bound·Pod mount 및 실제 Mold volume의 GFS2 배치·데이터 checksum을 확인합니다. 확장/snapshot·복원/재연결/Retain·Delete는 storage runtime qualification 증거와 함께 확인합니다.
 
-CSI 프로파일의 ISO 파일 검증과 실제 스토리지 검증은 각각 수행합니다. 해당 Kubernetes minor에서 생성·attach·확장·이동·snapshot/restore·Retain/Delete·실패 후 재시도를 통과하고 이슈 증거를 기록하기 전에는 공식 Release의 CSI qualification을 PASS로 올릴 수 없습니다. StorageClass에는 대상 Mold GFS2 Primary에 연결된 disk offering을 지정해야 합니다. 1.37.1 AutoScaler의 Mold production/PASS 판정은 기본·CSI 프로파일에 동일하게 적용합니다. CSI 스토리지 qualification과 Upstream 공식 Release의 나머지 조건은 각각 검사합니다.
+CSI 프로파일의 ISO 파일 검증과 실제 스토리지 검증은 각각 수행합니다. 해당 Kubernetes minor에서 생성·attach·확장·이동·snapshot/restore·Retain/Delete·실패 후 재시도를 통과하고 이슈 증거를 기록하기 전에는 공식 Release의 CSI qualification을 PASS로 올릴 수 없습니다. StorageClass에는 대상 Mold RBD 또는 GFS2 스토리지에 맞는 Europa 디스크 오퍼링을 지정해야 합니다. 1.37.1 AutoScaler의 Mold production/PASS 판정은 기본·CSI 프로파일에 동일하게 적용합니다. CSI 스토리지 qualification과 Upstream 공식 Release의 나머지 조건은 각각 검사합니다.
 
 공식 component source/SDK와 검증된 바이너리 승격 범위는 [공식 릴리즈 검증 기록](docs/validation/official-release-20261008.md)을 참고합니다.

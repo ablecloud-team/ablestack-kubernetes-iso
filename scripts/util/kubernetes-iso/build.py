@@ -71,7 +71,7 @@ def safe_path(value):
 def check_recipe(recipe):
     if recipe.get('schema') != 1 or recipe.get('architecture') != 'amd64':
         raise ValueError('only schema 1 and validated amd64 recipes are supported')
-    if not re.fullmatch(r'1\.(34|35|36|37)\.\d+', recipe['kubernetes_version']):
+    if not re.fullmatch(r'1\.(34|35|36|37|38)\.\d+', recipe['kubernetes_version']):
         raise ValueError('supported Kubernetes minor must match the pinned AutoScaler minor')
     if not re.fullmatch(r'[a-z0-9-]+', recipe['profile']):
         raise ValueError('invalid profile')
@@ -137,6 +137,13 @@ def check_recipe(recipe):
     sdk = recipe['components']['provider']['sdk']
     if not sdk['version'] or not re.fullmatch('[a-f0-9]{40}', sdk['source_sha']):
         raise ValueError('Provider SDK provenance is required')
+    auto = recipe['components']['autoscaler']
+    if minor == '1.38':
+        archive = auto.get('archive', {})
+        prefix = 'https://github.com/' + auto['artifact_repository'] + '/releases/download/' + auto['artifact_tag']
+        if (archive.get('url') != prefix + '/image-amd64.oci.tar'
+                or not re.fullmatch('[a-f0-9]{64}', archive.get('sha256', ''))):
+            raise ValueError('missing locked AutoScaler archive')
     validate_autoscaler_production_qualification(recipe)
     csi_release_lock(recipe)
 
@@ -297,10 +304,10 @@ def main():
             digest = reference.split('@sha256:')[1]
             print('Including ' + reference, flush=True)
             archive = image_dir / (digest + '.tar')
-            csi = recipe['components'].get('csi', {})
-            locked_archive = csi.get('archive') if csi.get('image') == reference else None
+            component = next((c for c in recipe['components'].values() if c.get('image') == reference), None)
+            locked_archive = component and component.get('archive')
             if locked_archive:
-                download(dict(locked_archive, path='csi-image.oci.tar'), archive, args.cache)
+                download(dict(locked_archive, path=component['binary'] + '.oci.tar'), archive, args.cache)
                 info = inspect_locked_archive(archive, digest)
             else:
                 source_image = 'docker://' + reference
@@ -310,7 +317,6 @@ def main():
                 info = json.loads(registry(['skopeo', 'inspect', '--no-tags', '--retry-times', '3', source_image]))
             if info['Architecture'] != 'amd64' or info['Os'] != 'linux':
                 raise ValueError('wrong image architecture: ' + reference)
-            component = next((c for c in recipe['components'].values() if c.get('image') == reference), None)
             if component and (info.get('Labels', {}).get('org.opencontainers.image.revision') != component['source_sha'] or info.get('Labels', {}).get('io.ablestack.api-signature') != 'HMAC-SHA256'):
                 raise ValueError('component image/source/signature provenance mismatch')
             if not locked_archive:

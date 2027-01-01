@@ -27,7 +27,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from release_support import autoscaler_release_basis, validate_autoscaler_production_qualification, validate_runtime_qualification
-from release_support import CSI_RELEASE_ASSETS, csi_release_lock, validate_csi_release_payload
+from release_support import csi_release_lock, validate_csi_release_payload
 
 spec = importlib.util.spec_from_file_location('iso_publish', HERE / 'publish.py')
 publisher = importlib.util.module_from_spec(spec)
@@ -113,7 +113,7 @@ class ProductionQualification(unittest.TestCase):
         r = json.loads((HERE / 'recipes/kubernetes-1.37.1-mold-cks-csi-amd64.json').read_text())
         r['features']['runtime_qualification'] = {'status':'PASS','evidence_urls':['https://example.com/runtime']}
         r['features'].pop('csi_qualification')
-        self.assert_official_publish_still_rejects(r,'CSI Release requires matching')
+        self.assert_official_publish_still_rejects(r,'CSI qualification version, source or image mismatch')
 
     def test_internal_autoscaler_acceptance_does_not_skip_component_or_sdk_promotion(self):
         r = copy.deepcopy(self.recipe)
@@ -144,79 +144,110 @@ class ProductionQualification(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'official SDK tag source mismatch'):
                 publisher.verify_official_components(recipe)
 
-    def test_csi_release_rejects_foreign_release_input(self):
+    def test_all_csi_recipes_match_release(self):
+        bases = sorted((HERE / 'recipes').glob('kubernetes-*[0-9]-amd64.json'))
+        self.assertGreaterEqual(len(bases), 9)
+        for base in bases:
+            recipe = json.loads(base.with_name(base.name.replace('-amd64', '-mold-cks-csi-amd64')).read_text())
+            with self.subTest(base=base.name):
+                lock = csi_release_lock(recipe)
+                self.assertEqual(lock['tag'], 'v1.0')
+                self.assertEqual(lock['kubernetes_version'], json.loads(base.read_text())['kubernetes_version'])
+                self.assertEqual(lock['source_sha'], '30b4e17d679a7cef712958c31301eab47e7e72ab')
+
+    def test_csi_rejects_stale_image_missing_file_wrong_evidence_and_corrupt_hash(self):
         recipe = json.loads((HERE / 'recipes/kubernetes-1.37.1-mold-cks-csi-amd64.json').read_text())
-        validate = csi_release_lock(recipe, required=True)
-        self.assertEqual(validate['kubernetes_version'], '1.37.1')
-        asset = next(file for file in recipe['files'] if file['path'] == 'csi-profile.json')
-        asset['url'] = asset['url'].replace(validate['tag'], 'different-csi-tag')
-        with self.assertRaisesRegex(ValueError, 'same release'):
+        for key in ('source_sha', 'image', 'artifact_tag', 'build_run'):
+            changed = copy.deepcopy(recipe)
+            changed['components']['csi'][key] = 'stale'
+            with self.assertRaises(ValueError):
+                csi_release_lock(changed)
+        for key in ('sha256', 'size', 'url'):
+            changed = copy.deepcopy(recipe)
+            changed['components']['csi']['archive'][key] = 'invalid'
+            with self.assertRaises(ValueError):
+                csi_release_lock(changed)
+            changed = copy.deepcopy(recipe)
+            changed['files'][-1][key] = 'invalid'
+            with self.assertRaises(ValueError):
+                csi_release_lock(changed)
+        for key in ('files', 'images'):
+            changed = copy.deepcopy(recipe)
+            changed[key].pop()
+            with self.assertRaises(ValueError):
+                csi_release_lock(changed)
+
+    def test_csi_notes_describe_verified_scope_only(self):
+        for version in ('1.34.2', '1.37.1', '1.38.0'):
+            registration = dict(name='test', kubernetesversion=version)
+            proof = dict(status='PENDING', evidence_urls=['https://example.org/validation'])
+            manifest = dict(features=dict(csi=True, csi_qualification=proof))
+            self.assertNotIn('워커 2 → 3', publisher.registration_usage_notes(registration, manifest))
+            proof['status'] = 'PASS'
+            notes = publisher.registration_usage_notes(registration, manifest)
+            self.assertIn(proof['evidence_urls'][0], notes)
+            self.assertIn('워커 2 → 3', notes)
+            self.assertEqual('NVMe/TCP 동시 사용' in notes, version != '1.34.2')
+            manifest['features']['csi'] = False
+            self.assertNotIn(proof['evidence_urls'][0], publisher.registration_usage_notes(registration, manifest))
+
+    def test_csi_138_requires_both_original_and_extension(self):
+        recipe = json.loads((HERE / 'recipes/kubernetes-1.38.0-mold-cks-csi-amd64.json').read_text())
+        csi_release_lock(recipe)
+        for path in ('provenance/csi-v1.0-profile.json', 'csi-profile.json'):
+            for mutation in ('remove', 'duplicate', 'corrupt'):
+                with self.subTest(path=path, mutation=mutation):
+                    changed = copy.deepcopy(recipe)
+                    files = changed['files']
+                    entry = next(item for item in files if item['path'] == path)
+                    if mutation == 'remove':
+                        files.remove(entry)
+                    elif mutation == 'duplicate':
+                        files.append(entry.copy())
+                    else:
+                        entry['sha256'] = '0' * 64
+                    with self.assertRaisesRegex(ValueError, 'CSI asset'):
+                        csi_release_lock(changed)
+
+    def test_trial_cannot_publish_without_exact_storage_results(self):
+        recipe = json.loads((HERE / 'recipes/kubernetes-1.37.1-mold-cks-csi-amd64.json').read_text())
+        q = recipe['features']['csi_qualification']
+        q.update(status='PENDING', evidence_urls=[], environments={})
+        csi_release_lock(recipe)
+        with self.assertRaises(ValueError):
             csi_release_lock(recipe, required=True)
-
-    def test_csi_oci_archive_must_use_the_locked_release_and_checksum(self):
-        recipe = json.loads((HERE / 'recipes/kubernetes-1.37.1-mold-cks-csi-amd64.json').read_text())
-        lock = csi_release_lock(recipe, required=True)
-        archive = {'url': f"https://github.com/{lock['repository']}/releases/download/{lock['tag']}/csi-image.oci.tar",
-                   'sha256': 'a' * 64}
-        recipe['components']['csi']['archive'] = archive
-        self.assertEqual(csi_release_lock(recipe, required=True), lock)
-        for key, wrong in [('url', archive['url'].replace(lock['tag'], 'wrong-tag')), ('sha256', 'invalid')]:
-            with self.subTest(key=key):
-                recipe['components']['csi']['archive'] = dict(archive, **{key: wrong})
-                with self.assertRaisesRegex(ValueError, 'OCI archive must come from the same release'):
-                    csi_release_lock(recipe, required=True)
-
-    def test_csi_release_rejects_unqualified_recipe(self):
-        legacy = json.loads((HERE / 'recipes/kubernetes-1.34.2-mold-cks-csi-amd64.json').read_text())
-        with self.assertRaisesRegex(ValueError, 'validated storage qualification'):
-            csi_release_lock(legacy, required=True)
-
-    def test_csi_release_validates_checksum_and_runtime_version(self):
-        recipe = json.loads((HERE / 'recipes/kubernetes-1.37.1-mold-cks-csi-amd64.json').read_text())
-        lock = csi_release_lock(recipe, required=True)
-        component = recipe['components']['csi']
-        source, image = lock['source_sha'], lock['image']
-        component.pop('archive', None)
-        references = {str(index): item['reference'] for index, item in enumerate(recipe['images'][-8:])}
-        sdk, run = component['sdk'], component['build_run']
-        version = {'gitCommit': source, 'platform': 'linux/amd64'}
-        files = {'manifest.yaml': b'manifest', 'snapshot-crds.yaml': b'crds'}
-        checksums = {name: hashlib.sha256(contents).hexdigest() for name, contents in files.items()}
-        profile = {'binarySource': source, 'buildRun': run, 'sourceRepository': lock['repository'],
-                   'apiSignature': 'HmacSHA256', 'driverImage': image, 'images': references,
-                   'sdk': sdk, 'files': checksums}
-        provenance = {'sourceSHA': source, 'buildRun': run, 'sourceRepository': lock['repository'],
-                      'apiSignature': 'HmacSHA256', 'driverImage': image,
-                      'sdk': sdk, 'architecture': 'linux/amd64'}
-        proof = {'source': source, 'buildRun': run, 'kubernetesVersion': 'v1.37.1',
-                 'driverVersion': version, 'images': references, 'files': checksums, 'backends': {
-                     name: {'deleteReclaimed': True, 'retainedAfterPvcDeletion': True} for name in ('gfs2', 'rbd')}}
-        documents = {'csi-profile.json': profile, 'provenance/csi.json': provenance,
-                     'provenance/csi-image-version.json': version, 'provenance/csi-rwo-qualification.json': proof}
-
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / 'provenance').mkdir()
-            for name, contents in files.items():
-                (root / name).write_bytes(contents)
-
-            def write_documents_and_sums():
-                for name, document in documents.items():
-                    (root / name).write_text(json.dumps(document))
-                (root / 'provenance/csi-SHA256SUMS').write_text(''.join(
-                    hashlib.sha256((root / path).read_bytes()).hexdigest() + '  ' + asset + '\n'
-                    for path, asset in CSI_RELEASE_ASSETS.items() if asset != 'SHA256SUMS'))
-
-            write_documents_and_sums()
-            self.assertEqual(validate_csi_release_payload(recipe, root), lock)
-            (root / 'manifest.yaml').write_bytes(b'wrong release manifest')
-            with self.assertRaisesRegex(ValueError, 'asset checksum mismatch'):
-                validate_csi_release_payload(recipe, root)
-            (root / 'manifest.yaml').write_bytes(files['manifest.yaml'])
-            proof['kubernetesVersion'] = 'v1.37.2'
-            write_documents_and_sums()
-            with self.assertRaisesRegex(ValueError, 'runtime qualification mismatch'):
-                validate_csi_release_payload(recipe, root)
+        q.update(status='PASS', evidence_urls=['https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-123'])
+        q['minor_validation']['evidence'] = q['evidence_urls'][0]
+        result = dict(workerReconnect=True, deleteReclaimed=True, retainedAfterPvcDeletion=True)
+        q['environments'] = {'31': {'rbd': result, 'gfs2': result}, '22': {'rbd': result}}
+        for env in q['environments'].values():
+            env.update(europaOfferings=True, scaleUp=True, scaleDown=True, autoscalerRestart=True,
+                       sharedFSReconnect=True, csiRestart=True, freshInstall=True)
+        csi_release_lock(recipe, required=True)
+        for field, bad in [('version', '1.38.0'), ('expanded', False), ('snapshotRestored', False),
+                           ('automaticRetry', False), ('evidence', '')]:
+            changed = copy.deepcopy(recipe)
+            changed['features']['csi_qualification']['minor_validation'][field] = bad
+            with self.assertRaisesRegex(ValueError, 'CSI runtime evidence'):
+                csi_release_lock(changed, required=True)
+        for key in ('scaleUp', 'scaleDown', 'autoscalerRestart', 'europaOfferings'):
+            changed = copy.deepcopy(recipe)
+            changed['features']['csi_qualification']['environments']['22'][key] = False
+            with self.assertRaises(ValueError):
+                csi_release_lock(changed, required=True)
+        for env, backend in [('31', 'gfs2'), ('31', 'rbd'), ('22', 'rbd')]:
+            changed = copy.deepcopy(recipe)
+            del changed['features']['csi_qualification']['environments'][env][backend]
+            with self.assertRaises(ValueError):
+                csi_release_lock(changed, required=True)
+        changed = copy.deepcopy(recipe)
+        changed['features']['csi_qualification']['evidence_urls'] = [
+            'https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/192#issuecomment-123']
+        with self.assertRaisesRegex(ValueError, 'CSI runtime evidence'):
+            csi_release_lock(changed, required=True)
+        q['kubernetes_version'] = '1.37.2'
+        with self.assertRaises(ValueError):
+            csi_release_lock(recipe)
 
     def test_runtime_promotion_is_bound_to_version_components_and_sdk(self):
         validate_runtime_qualification(self.recipe)

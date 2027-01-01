@@ -72,6 +72,19 @@ def registration_usage_notes(registration, manifest):
  links='\n'.join('- '+url for url in evidence)
  csi=manifest['features'].get('csi', False)
  storage=('이 ISO에는 내부 HMAC-SHA256 CSI 드라이버·고정 sidecar 이미지·snapshot CRD가 포함됩니다. 설치를 요청하려면 클러스터 생성의 고급 설정에서 CSI 활성화를 선택합니다.' if csi else '이 ISO는 기본 `mold-cks` 프로파일이며 CSI 드라이버·sidecar·snapshot CRD를 포함하지 않습니다. Mold 자동 설치에는 같은 Kubernetes 버전의 별도 `mold-cks-csi` ISO가 필요합니다. 기존 클러스터에는 공식 CSI 드라이버 Release의 manifest/profile을 별도로 설치할 수 있으며, 해당 Release의 API 권한과 설치 절차를 따릅니다. 이름에 csi를 넣거나 기본 ISO에서 CSI 활성화만 선택해도 CSI payload가 추가되지는 않습니다.')
+ if csi:
+  proof=manifest['features'].get('csi_qualification', {})
+  if proof.get('status')=='PASS':
+   protocols='NFS·SMB·iSCSI·NVMe/TCP 동시 사용과 SharedFS 전원 전환' if version in ('1.37.1','1.38.0') else '동적 NFS 볼륨의 워커 간 재연결'
+   storage+=f"""
+
+### CSI 및 AutoScaler 검증 범위
+
+Europa 디스크 오퍼링으로 31번 RBD·GFS2와 22번 RBD에서 RWO 재연결, Delete 회수, Retain 보존을 확인했습니다. 두 환경에서 {protocols}, CSI 컨트롤러 교체, AutoScaler 재시작과 워커 2 → 3 → 2 자동 조절을 검증했습니다.
+
+SharedFS 전원 작업 전에는 블록 연결을 해제하고 진행 중인 설정 작업이 끝날 때까지 기다립니다. SMB 입출력 오류로 종료된 파드는 같은 PVC로 재생성해야 할 수 있습니다. 수동 iSCSI 마운트에는 노드의 전송 모듈이 필요합니다.
+"""
+   storage+='\n'.join('- '+url for url in proof['evidence_urls'])
  return f"""
 ## Mold 등록 이름과 입력
 
@@ -103,7 +116,7 @@ CSI를 켜면 데이터 볼륨/snapshot API 권한, controller/node 드라이버
 
 1. **같은 patch 버전의 `mold-cks-csi` ISO를 별도 이름·URL·checksum으로 등록**합니다. CSI ISO 공식 Release가 게시되기 전의 recipe/Origin trial 산출물은 시험용입니다. 공식 운영용 CSI ISO는 공식 승격/qualification 완료 뒤 게시된 CSI Release를 선택합니다.
 2. Mold에서 새 Kubernetes 클러스터를 생성할 때 CSI ISO의 지원 버전 항목을 선택하고 **고급 설정 → CSI 활성화**(`enablecsi=true`)를 선택합니다. 검증된 Europa backend가 ISO의 내부 bundle/checksum/digest와 HMAC-SHA256 profile을 확인하고 controller/node 드라이버를 배포합니다. 실제 자격증명은 Mold가 관리하는 `kube-system/cloudstack-secret`을 사용하며 ISO/README에 넣지 않습니다.
-3. **GFS2 Primary에 매칭되는 shared/custom disk offering의 실제 UUID**를 StorageClass에 지정합니다. CLVM/CLVM_NG를 선택하지 않습니다. StorageClass 이름만 GFS2로 정해도 저장소가 선택되지는 않습니다. 노드 ROOT 배치용 compute offering과 PVC 데이터용 disk offering을 각각 확인합니다.
+3. **대상 RBD 또는 GFS2 스토리지에 맞는 Europa 디스크 오퍼링의 실제 UUID**를 StorageClass에 지정합니다. CLVM/CLVM_NG를 선택하지 않습니다. StorageClass 이름만 GFS2로 정해도 저장소가 선택되지는 않습니다. 노드 ROOT 배치용 compute offering과 PVC 데이터용 disk offering을 각각 확인합니다.
 4. 아래 StorageClass를 기반으로 PVC의 `storageClassName`을 지정하고 애플리케이션 Pod에 mount합니다. `WaitForFirstConsumer`는 Pod의 스케줄링을 기다리므로 PVC만 만들었을 때 Pending일 수 있습니다. 예시의 Retain은 PVC 삭제 후 데이터를 보존하며 운영자가 회수 절차를 관리합니다. Delete 정책은 실제 데이터 볼륨 삭제로 연결되므로 용도에 맞게 선택합니다.
 
 ```yaml
@@ -144,7 +157,7 @@ def main():
  tag=name.replace('kubernetes-','k8s-',1)
  manifest=json.loads((args.directory/(name+'.manifest.json')).read_text())
  validate_autoscaler_production_qualification(manifest)
- lock=csi_release_lock(manifest, required=True)
+ lock=csi_release_lock(manifest, required=args.mode=='official')
  if lock:
   if report.get('csi_release')!=lock:raise ValueError('independent CSI Release validation report does not match the ISO')
   release=api('repos/'+lock['repository']+'/releases/tags/'+lock['tag'])
