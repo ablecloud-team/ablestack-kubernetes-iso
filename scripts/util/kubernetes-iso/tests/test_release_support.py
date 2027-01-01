@@ -217,12 +217,19 @@ class ProductionQualification(unittest.TestCase):
         with self.assertRaises(ValueError):
             csi_release_lock(recipe, required=True)
         q.update(status='PASS', evidence_urls=['https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-123'])
+        q['minor_validation']['evidence'] = q['evidence_urls'][0]
         result = dict(workerReconnect=True, deleteReclaimed=True, retainedAfterPvcDeletion=True)
         q['environments'] = {'31': {'rbd': result, 'gfs2': result}, '22': {'rbd': result}}
         for env in q['environments'].values():
             env.update(europaOfferings=True, scaleUp=True, scaleDown=True, autoscalerRestart=True,
                        sharedFSReconnect=True, csiRestart=True, freshInstall=True)
         csi_release_lock(recipe, required=True)
+        for field, bad in [('version', '1.38.0'), ('expanded', False), ('snapshotRestored', False),
+                           ('automaticRetry', False), ('evidence', '')]:
+            changed = copy.deepcopy(recipe)
+            changed['features']['csi_qualification']['minor_validation'][field] = bad
+            with self.assertRaisesRegex(ValueError, 'CSI runtime evidence'):
+                csi_release_lock(changed, required=True)
         for key in ('scaleUp', 'scaleDown', 'autoscalerRestart', 'europaOfferings'):
             changed = copy.deepcopy(recipe)
             changed['features']['csi_qualification']['environments']['22'][key] = False

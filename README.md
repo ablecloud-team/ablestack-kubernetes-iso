@@ -54,7 +54,7 @@ Provider·AutoScaler에는 Mold API의 **HMAC-SHA256** 인증을 적용한 내�
 | 기존 기본 ISO 갱신 | `mold-cks` | 1.34.2, 1.34.9, 1.34.12, 1.35.9, 1.36.5, 1.37.1 | `r2` |
 | 최신 패치 추가 | `mold-cks` | 1.35.12, 1.36.8, 1.37.4 | `r1` |
 | CSI 포함 ISO 추가 | `mold-cks-csi` | 1.37.1 | `r1` |
-| CSI v1.0 및 1.38 호환 프로필 ([발행 대기](https://github.com/ablecloud-team/ablestack-cloud/issues/2450)) | `mold-cks-csi` | 1.34.2, 1.34.9, 1.34.12, 1.35.9, 1.35.12, 1.36.5, 1.36.8, 1.37.1, 1.37.4, 1.38.0 | `r2` |
+| CSI v1.0 및 1.38 호환 프로필 ([복원 시험 결과](https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7#issuecomment-8269619007)) | `mold-cks-csi` | 1.34.2, 1.34.9, 1.34.12, 1.35.9, 1.35.12, 1.36.5, 1.36.8, 1.37.1, 1.37.4, 1.38.0 | `r2` |
 
 Kubernetes 1.34 계열 ISO는 기존 환경 호환용입니다. Kubernetes의 지원 종료일은 2026년 10월 27일입니다. [Kubernetes 공식 지원 상태](https://kubernetes.io/releases/1.34/)
 
@@ -300,7 +300,7 @@ fork의 작업 브랜치에서 변경하고 검증한 뒤 자신의 `origin`에 
 
 CSI 포함 ISO는 Actions의 `profile=mold-cks-csi`로 선택합니다. 10개 버전 모두 [CSI v1.0](https://github.com/ablecloud-team/ablestack-kubernetes-csi/releases/tag/v1.0)의 공식 OCI 파일, 설치 매니페스트, CRD, SDK 및 사이드카를 사용합니다. 1.38.0은 [추가 호환 프로필](https://github.com/ablecloud-team/ablestack-kubernetes-csi/pull/8)과 [검증한 AutoScaler](https://github.com/ablecloud-team/autoscaler/releases/tag/mold-k8s1.38-r1-6d6bc1d5e0e3)를 함께 사용합니다. [버전별 검증 범위와 제약](scripts/util/kubernetes-iso/README.ko.md#csi-v10-검증-범위)을 확인하세요.
 
-검증 전에는 `csi_qualification.status=PENDING`으로 두고 [ISO #7](https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7)에 해당 패치의 신규 설치 결과를 기록합니다. 31번 RBD·GFS2와 22번 RBD에서 Worker 이동, Retain 및 Delete를 확인하고 SharedFS 시험을 마친 뒤에만 정식 발행을 진행합니다. 기존 r1 결과는 새 ISO의 증거로 사용하지 않습니다.
+검증 전에는 `csi_qualification.status=PENDING`으로 두고 [ISO #7](https://github.com/ablecloud-team/ablestack-kubernetes-iso/issues/7)에 해당 패치의 신규 설치 결과를 기록합니다. 31번 RBD·GFS2와 22번 RBD에서 Worker 이동, Retain 및 Delete를 확인하고 SharedFS 시험을 마친 뒤에만 정식 발행을 진행합니다. 마이너별 대표 패치에서 확장, 스냅샷 복원 및 지연 생성 후 자동 재시도를 확인합니다. 기존 r1 결과는 새 ISO의 증거로 사용하지 않습니다.
 
 Upstream을 clone하거나 fork한 저장소에서는 아래 recipe를 사용해 CSI ISO를 빌드할 수 있습니다. `--revision`과 source SHA가 산출물 식별자에 포함되므로 이미 등록한 ISO를 덮어쓰지 않습니다.
 

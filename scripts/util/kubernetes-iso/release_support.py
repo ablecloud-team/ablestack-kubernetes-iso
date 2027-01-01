@@ -149,6 +149,13 @@ def csi_release_lock(document, required=False):
     if required or q.get('status') != 'PENDING':
         if q.get('status') != 'PASS' or not q.get('evidence_urls'):
             raise ValueError('CSI Release requires validated storage qualification')
+        trial = q.get('minor_validation', {})
+        if (q.get('release_blocker') or not isinstance(trial, dict)
+                or trial.get('version') not in ('1.34.12', '1.35.12', '1.36.8', '1.37.1', '1.38.0')
+                or trial['version'].rsplit('.', 1)[0] != version.rsplit('.', 1)[0]
+                or trial.get('evidence') not in q['evidence_urls']
+                or not all(trial.get(k) is True for k in ('expanded', 'snapshotRestored', 'automaticRetry'))):
+            raise ValueError('CSI runtime evidence missing for minor snapshot restore, retry or expansion')
         for env, backends in {'31': ('gfs2', 'rbd'), '22': ('rbd',)}.items():
             for backend in backends:
                 proof = q.get('environments', {}).get(env, {}).get(backend, {})
